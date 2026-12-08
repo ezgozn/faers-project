@@ -10,9 +10,9 @@ renamed as (
 
     select
         quarter,
-        primaryid,
-        caseid,
-        rpsr_cod
+        primaryid as primary_id,
+        caseid as case_id,
+        rpsr_cod as report_source_code
 
     from source
 
