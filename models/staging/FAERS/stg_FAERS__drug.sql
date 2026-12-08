@@ -10,7 +10,7 @@ renamed as (
 
     select
         quarter,
-        primaryid as report_id,
+        primaryid as primary_id,
         caseid as case_id,
         SAFE_CAST(drug_seq AS INT64) as drug_sequence_number,
         role_cod as drug_role_code,
