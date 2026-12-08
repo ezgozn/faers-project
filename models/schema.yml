@@ -1,0 +1,69 @@
+version: 2
+sources:
+  - name: FAERS
+    schema: faers
+    description: Raw dataset contains raw FDA tables.
+    tables:
+      - name: demo
+        identifier: demo
+        description: Demographic and Administrative Information - Hasta demografisi ve vaka bildirim bilgileri
+        columns:
+          - name: primaryid
+            description: Primary Key for demo table
+            tests:
+              - unique
+              - not null
+      - name: drug
+        identifier: drug
+        description: Drug Information - 	Bildirilen ilaçlar, etken maddeler ve kullanım bilgileri
+        columns:
+          - name: primaryid
+            description: Primary Key for drug table
+            tests:
+              - unique
+              - not null       
+      - name: reac
+        identifier: reac
+        description: Reaction Information - Bildirilen advers olaylar ve reaksiyonlar
+        columns:
+          - name: primaryid
+            description: Primary Key for reac table
+            tests:
+              - unique 
+              - not null
+      - name: outc
+        identifier: outc
+        description: Patient Outcome Information - 	Bildirilen hasta sonuçları
+        columns:
+          - name: primaryid
+            description: Primary Key for outc table
+            tests:
+              - unique 
+              - not null         
+      - name: rpsr
+        identifier: rpsr
+        description: Report Source Information - 	Bildirimin kaynak bilgileri
+        columns:
+          - name: primaryid
+            description: Primary Key for rpsr table
+            tests:
+              - unique 
+              - not null               
+      - name: ther
+        identifier: ther
+        description: Drug Therapy Information - İlaç tedavisinin başlangıç, bitiş ve süre bilgileri
+        columns:
+          - name: primaryid
+            description: Primary Key for ther table
+            tests:
+              - unique 
+              - not null   
+      - name: indi
+        identifier: indi
+        description: Indication Information - İlaçların kullanım amaçları ve endikasyonları
+        columns:
+          - name: primaryid
+            description: Primary Key for indi table
+            tests: 
+              - unique 
+              - not null   
