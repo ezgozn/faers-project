@@ -10,10 +10,10 @@ renamed as (
 
     select
         quarter,
-        primaryid,
-        caseid,
-        indi_drug_seq,
-        indi_pt
+        primaryid as primary_id,
+        caseid as case_id,
+        indi_drug_seq as drug_seq,
+        indi_pt as pt
 
     from source
 

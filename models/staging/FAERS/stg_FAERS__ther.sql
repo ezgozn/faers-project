@@ -10,13 +10,13 @@ renamed as (
 
     select
         quarter,
-        primaryid,
-        caseid,
-        dsg_drug_seq,
-        start_dt,
-        end_dt,
-        dur,
-        dur_cod
+        primaryid as primary_id,
+        caseid as case_id,
+        dsg_drug_seq as drug_sequence_number,
+        start_dt as start_date,
+        end_dt as nd_date,
+        dur as duration,
+        dur_cod as duration_unit
 
     from source
 
