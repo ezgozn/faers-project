@@ -13,7 +13,7 @@ renamed as (
         primaryid as primary_id,
         caseid as case_id,
         pt,
-        drug_rec_act
+        drug_rec_act as drug_recurrence_reaction
 
     from source
 
