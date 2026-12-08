@@ -34,7 +34,7 @@ models:
 
     # Data integration and transformation
     intermediate:
-      +materialized: table
+      +materialized: view
       +schema: intermediate
       +tags: ["intermediate"]
 
