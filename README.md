@@ -53,27 +53,6 @@ Deleted case lists (DELE) are also considered during data preparation.
 - Which outcomes are recorded in these reports?
 - Which medications are commonly reported together?
 
-## dbt Pipeline
-
-Transformations live in [`dbt/`](dbt/) (dbt-bigquery).
-
-1. Run steps 1–2 of `faers_bigquery.sql` once to create the `faers` dataset and the `ext_lines` external table.
-2. Authenticate and set the project:
-
-   ```bash
-   pip install dbt-bigquery
-   gcloud auth application-default login
-   export FAERS_GCP_PROJECT=<your-gcp-project-id>
-   ```
-
-3. From the `dbt/` folder: `dbt build` (runs models and tests).
-
-| Layer | Models | Purpose |
-| ----- | ------ | ------- |
-| staging | `stg_demo`, `stg_drug`, `stg_reac`, `stg_outc`, `stg_rpsr`, `stg_ther`, `stg_indi`, `stg_deleted_cases` | Parse raw files, cast types |
-| intermediate | `int_cases` | Latest version per case, deleted cases removed |
-| marts | `reports_by_quarter` | Report counts per quarter |
-
 ## Interpretation and Limitations
 
 FAERS contains reports of suspected adverse events.
