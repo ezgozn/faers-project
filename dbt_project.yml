@@ -9,7 +9,7 @@ profile: 'default'
 
 # Project directory configurations
 model-paths: ["models"]
-analysis-paths: ["nbarisy-analyses"]
+analysis-paths: ["analyses"]
 test-paths: ["tests"]
 seed-paths: ["seeds"]
 macro-paths: ["macros"]
