@@ -62,17 +62,17 @@ final_seg as (
             else 'OTHER_UNKNOWN'
         end as sex_group,
         case
-            when age_in_years is null            then '99_unknown'
+            when age_in_years is null            then 'Unknown'
             when age_in_years < 0
               or age_in_years > 120              then '98_outlier'
-            when age = 0                         then '00_age_zero'
-            when age_in_years < 1                then '01_under_1y'
-            when age_in_years < 12               then '02_1_11y'
-            when age_in_years < 18               then '03_12_17y'
-            when age_in_years < 45               then '04_18_44y'
-            when age_in_years < 65               then '05_45_64y'
-            when age_in_years < 75               then '06_65_74y'
-            else                                      '07_75plus'
+            when age = 0                         then '0 (Fetus/Neonate)'
+            when age_in_years < 1                then '<1'
+            when age_in_years < 12               then '1-11'
+            when age_in_years < 18               then '12-17'
+            when age_in_years < 45               then '18-44'
+            when age_in_years < 65               then '45-64'
+            when age_in_years < 75               then '65-74'
+            else                                      '75+'
         end as age_group,
         case
             when case_version_num is null then 'unknown'
