@@ -12,7 +12,7 @@ renamed as (
         quarter,
         primaryid as primary_id,
         caseid as case_id,
-        outc_cod as outcome_code
+        {{ clean_text('outc_cod') }} as outcome_code
 
     from source
 

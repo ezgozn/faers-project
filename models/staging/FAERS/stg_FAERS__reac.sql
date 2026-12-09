@@ -12,8 +12,8 @@ renamed as (
         quarter,
         primaryid as primary_id,
         caseid as case_id,
-        pt,
-        drug_rec_act as drug_recurrence_reaction
+        {{ clean_text('pt') }} as pt,
+        {{ clean_text('drug_rec_act') }} as drug_recurrence_reaction
 
     from source
 
