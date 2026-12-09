@@ -12,7 +12,7 @@ sources:
             description: Primary Key for demo table
             tests:
               - unique
-              - not null
+              - not_null
       - name: drug
         identifier: drug
         description: Drug Information - 	Bildirilen ilaçlar, etken maddeler ve kullanım bilgileri

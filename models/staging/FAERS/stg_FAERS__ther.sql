@@ -12,11 +12,9 @@ renamed as (
         quarter,
         primaryid as primary_id,
         caseid as case_id,
-        dsg_drug_seq as drug_sequence_number,
-        start_dt as start_date,
-        end_dt as nd_date,
-        dur as duration,
-        dur_cod as duration_unit
+        SAFE_CAST(dsg_drug_seq AS INT64) as drug_sequence_number,
+        SAFE.PARSE_DATE('%Y%m%d', CAST(start_dt AS STRING)) as start_date,
+        SAFE.PARSE_DATE('%Y%m%d', CAST(end_dt AS STRING)) as end_date
 
     from source
 

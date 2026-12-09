@@ -12,8 +12,8 @@ renamed as (
         quarter,
         primaryid as primary_id,
         caseid as case_id,
-        indi_drug_seq as drug_seq,
-        indi_pt as pt
+        SAFE_CAST(indi_drug_seq AS INT64) as drug_seq,
+        {{ clean_name('indi_pt') }} as indi_pt
 
     from source
 
