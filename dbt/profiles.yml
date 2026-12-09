@@ -1,0 +1,16 @@
+# dbt bu dosyayı proje klasöründe bulur (dbt komutlarını dbt/ içinden çalıştırın).
+# Gizli bilgi içermez; değerler ortam değişkenlerinden gelir.
+#   export FAERS_GCP_PROJECT=proje-id
+#   gcloud auth application-default login
+faers:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('FAERS_GCP_PROJECT') }}"
+      dataset: "{{ env_var('FAERS_DATASET', 'faers') }}"
+      location: EU
+      threads: 4
+      priority: interactive
+      job_execution_timeout_seconds: 1800

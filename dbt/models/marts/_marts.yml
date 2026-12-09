@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: reports_by_quarter
+    description: >
+      Çeyrek başına tekilleştirilmiş FAERS rapor sayıları. Rapor sayısı insidans
+      değildir; nedensellik göstermez.
+    columns:
+      - name: quarter
+        data_tests: [unique, not_null]

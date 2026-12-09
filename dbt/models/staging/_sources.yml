@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: faers_raw
+    description: >
+      GCS'teki FAERS .txt dosyalarını satır satır okuyan harici tablo.
+      dbt dışında, faers_bigquery.sql'in 1. ve 2. adımlarıyla oluşturulur.
+    database: "{{ env_var('FAERS_GCP_PROJECT') }}"
+    schema: "{{ env_var('FAERS_DATASET', 'faers') }}"
+    tables:
+      - name: ext_lines
+        description: Her satır tek bir STRING (line); dosya adı _FILE_NAME sözde sütunundan gelir.

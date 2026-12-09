@@ -1,0 +1,77 @@
+version: 2
+
+models:
+  - name: stg_demo
+    description: DEMO dosyaları; demografik ve idari bilgiler. Her satır bir rapor sürümü (primaryid).
+    columns:
+      - name: primaryid
+        description: caseid + caseversion birleşimi; rapor sürümünün kimliği.
+        data_tests: [not_null]
+      - name: caseid
+        data_tests: [not_null]
+      - name: quarter
+        data_tests: [not_null]
+      - name: sex
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['F', 'M', 'UNK', 'NS']
+              config:
+                severity: warn
+                where: "sex IS NOT NULL"
+
+  - name: stg_drug
+    description: DRUG dosyaları; raporlanan ilaçlar ve rolleri (PS, SS, C, I).
+    columns:
+      - name: primaryid
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_demo')
+                field: primaryid
+              config:
+                severity: warn
+      - name: role_cod
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['PS', 'SS', 'C', 'I']
+              config:
+                severity: warn
+
+  - name: stg_reac
+    description: REAC dosyaları; raporlanan advers olaylar (MedDRA PT).
+    columns:
+      - name: primaryid
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_demo')
+                field: primaryid
+              config:
+                severity: warn
+
+  - name: stg_outc
+    description: OUTC dosyaları; hasta sonuçları.
+    columns:
+      - name: outc_cod
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['DE', 'LT', 'HO', 'DS', 'CA', 'RI', 'OT']
+              config:
+                severity: warn
+
+  - name: stg_rpsr
+    description: RPSR dosyaları; rapor kaynakları.
+  - name: stg_ther
+    description: THER dosyaları; tedavi tarihleri ve süresi.
+  - name: stg_indi
+    description: INDI dosyaları; ilaç kullanım endikasyonları.
+  - name: stg_deleted_cases
+    description: Çeyreklik silinen vaka listeleri ve AllDeletedCases toplu listesi.
+    columns:
+      - name: caseid
+        data_tests: [not_null]
