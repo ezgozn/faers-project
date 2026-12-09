@@ -55,7 +55,7 @@ demo_seg as (
         case
             when age_in_years is null            then 'Unknown'
             when age_in_years < 0
-              or age_in_years > 120              then '98_outlier'
+              or age_in_years > 120              then 'Outlier'
             when age = 0                         then '0 (Fetus/Neonate)'
             when age_in_years < 1                then '<1'
             when age_in_years < 12               then '1-11'
