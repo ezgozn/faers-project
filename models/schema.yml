@@ -55,4 +55,21 @@ sources:
         columns:
           - name: primaryid
             description: Primary Key for indi table
+
+      - name: pt_category_mapping
+        identifier: pt_category_mapping
+        description: Term Category Mapping - FAERS olay (PT) ve endikasyon terimlerinin ekip tarafından tanımlanan kategorilere eşlemesi. MedDRA SOC hiyerarşisi değildir; anahtar kelime kuralları ve elle düzeltmelerle oluşturulmuştur.
+        columns:
+          - name: term
+            description: Primary Key for pt_category_mapping table - FAERS'te geçtiği haliyle MedDRA terimi (REAC.pt, REAC.drug_rec_act veya INDI.indi_pt), büyük harf
+          - name: category
+            description: Ekip tarafından tanımlanan kategori (ör. Gastrointestinal, Cancer, Product use and medication issues)
+          - name: category_group
+            description: Kategorinin üst grubu - Medical event, Non-medical veya Other
+          - name: total_count
+            description: Terimin toplam geçiş sayısı (event_count + indication_count)
+          - name: event_count
+            description: Terimin olay olarak geçiş sayısı (REAC.pt ve drug_rec_act)
+          - name: indication_count
+            description: Terimin endikasyon olarak geçiş sayısı (INDI.indi_pt)      
             
