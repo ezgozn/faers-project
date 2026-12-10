@@ -1,0 +1,82 @@
+version: 2
+
+models:
+  - name: int_temporal__latest_cases
+    description: >
+      Contains the latest available report version for each
+      unique FAERS case. The grain is one row per case.
+
+    columns:
+      - name: case_id
+        description: Unique case identifier.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: primary_id
+        description: Identifier of the selected report version.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: case_version
+        description: Latest available case version.
+        data_tests:
+          - not_null
+
+      - name: quarter
+        description: Source quarter of the selected report.
+        data_tests:
+          - not_null
+  - name: int_temporal__cases
+    description: >
+      Contains the latest available report version for each
+      FAERS case initially received between 2018 and 2025,
+      enriched with temporal and COVID-19 period attributes.
+      The grain is one row per case.
+
+    columns:
+      - name: case_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: primary_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: quarter
+        data_tests:
+          - not_null
+
+      - name: initial_fda_receipt_date
+        data_tests:
+          - not_null
+
+      - name: report_year
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
+                quote: false
+
+      - name: report_quarter
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+                quote: false
+
+      - name: report_month
+        data_tests:
+          - not_null
+
+      - name: covid_period
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Pre-COVID', 'COVID', 'Transition', 'Post-COVID']          
