@@ -1,5 +1,5 @@
 -- Q06 satır bazlı hali: şüpheli (PS/SS) ilaçlar için vaka × uygulama yolu satırı; yaş grubu, kilo bandı,
--- karmaşık doz durumu ve sonuç bayrakları.
+-- karmaşık doz durumu.
 -- Grain: 1 satır / (primary_id, route_group); birden fazla yoldan şüpheli ilacı olan vaka her yolda bir kez görünür.
 
 with demo_case as (
@@ -116,18 +116,6 @@ case_route as (
     from suspect_drug
     group by primary_id, route_group
 
-),
-
-outc_case as (
-
-    select
-        primary_id,
-        logical_or(outcome_code = 'DE') as is_death,
-        logical_or(outcome_code = 'LT') as is_life_threatening,
-        logical_or(outcome_code = 'HO') as is_hospitalization
-    from {{ ref('stg_FAERS__outc') }}
-    group by primary_id
-
 )
 
 select
@@ -136,12 +124,7 @@ select
     s.age_group,
     s.weight_band,
     r.route_group,
-    r.complex_dose_status,
-    coalesce(o.is_death, false) as is_death,
-    coalesce(o.is_life_threatening, false) as is_life_threatening,
-    coalesce(o.is_hospitalization, false) as is_hospitalization
+    r.complex_dose_status
 from demo_seg as s
 inner join case_route as r
     on s.primary_id = r.primary_id
-left join outc_case as o
-    on s.primary_id = o.primary_id

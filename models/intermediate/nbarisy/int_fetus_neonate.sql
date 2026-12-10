@@ -1,4 +1,4 @@
--- Q01 satır bazlı hali: son versiyon vaka başına yaş grubu, age=0 alt grubu (fetüs / yenidoğan) ve sonuç bayrakları.
+-- Q01 satır bazlı hali: son versiyon vaka başına yaş grubu, age=0 alt grubu (fetüs / yenidoğan) ve konjenital anomali (CA) bayrağı.
 -- Grain: 1 satır / tekilleştirilmiş vaka (case_id) -> (primary_id, quarter)
 
 with demo_case as (
@@ -87,9 +87,6 @@ outc_case as (
     select
         primary_id,
         quarter,
-        countif(outcome_code = 'DE') > 0 as is_death,
-        countif(outcome_code = 'LT') > 0 as is_life_threatening,
-        countif(outcome_code = 'HO') > 0 as is_hospitalization,
         countif(outcome_code = 'CA') > 0 as is_congenital_anomaly
     from {{ ref('stg_FAERS__outc') }}
     group by primary_id, quarter
@@ -108,9 +105,6 @@ select
         when z.is_neonate                 then 'Yenidoğan / İnfant'
         else                                   'Diğer (age=0, eşleşmeyen PT)'
     end as age_zero_subgroup,
-    coalesce(o.is_death, false)              as is_death,
-    coalesce(o.is_life_threatening, false)   as is_life_threatening,
-    coalesce(o.is_hospitalization, false)    as is_hospitalization,
     coalesce(o.is_congenital_anomaly, false) as is_congenital_anomaly
 from age_seg as a
 left join zero_reac as z
