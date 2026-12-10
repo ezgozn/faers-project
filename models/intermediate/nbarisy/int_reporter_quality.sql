@@ -70,9 +70,9 @@ demo_seg as (
             if(reporter_occupation_code in ('MD', 'PH', 'OT', 'LW', 'CN'), reporter_occupation_code, null),
             'NULL/Unknown'
         ) as reporter_type,
-        (age_in_years between 0 and 120)  as has_age,
-        (sex in ('F', 'M'))               as has_sex,
-        (weight_kg between 20 and 300)    as has_weight
+        coalesce(age_in_years between 0 and 120, false) as has_age,
+        coalesce(sex in ('F', 'M'), false)             as has_sex,
+        coalesce(weight_kg between 20 and 300, false)  as has_weight
     from age_std
 
 ),
@@ -81,9 +81,9 @@ outc_case as (
 
     select
         primary_id,
-        max(case when outcome_code = 'DE' then 1 else 0 end) as is_death,
-        max(case when outcome_code = 'LT' then 1 else 0 end) as is_life_threatening,
-        max(case when outcome_code = 'HO' then 1 else 0 end) as is_hospitalization
+        logical_or(outcome_code = 'DE') as is_death,
+        logical_or(outcome_code = 'LT') as is_life_threatening,
+        logical_or(outcome_code = 'HO') as is_hospitalization
     from {{ ref('stg_FAERS__outc') }}
     group by primary_id
 
@@ -95,17 +95,17 @@ select
     d.age_group,
     d.reporter_type,
     case
-        when cast(coalesce(d.has_age, false) as int64)
-           + cast(coalesce(d.has_sex, false) as int64)
-           + cast(coalesce(d.has_weight, false) as int64) = 3 then 'Tam (3/3)'
-        when cast(coalesce(d.has_age, false) as int64)
-           + cast(coalesce(d.has_sex, false) as int64)
-           + cast(coalesce(d.has_weight, false) as int64) = 0 then 'Tamamen Eksik (0/3)'
+        when cast(d.has_age as int64)
+           + cast(d.has_sex as int64)
+           + cast(d.has_weight as int64) = 3 then 'Tam (3/3)'
+        when cast(d.has_age as int64)
+           + cast(d.has_sex as int64)
+           + cast(d.has_weight as int64) = 0 then 'Tamamen Eksik (0/3)'
         else 'Kısmi Eksik (1-2/3)'
     end as completeness,
-    coalesce(o.is_death, 0)            as is_death,
-    coalesce(o.is_life_threatening, 0) as is_life_threatening,
-    coalesce(o.is_hospitalization, 0)  as is_hospitalization
+    coalesce(o.is_death, false) as is_death,
+    coalesce(o.is_life_threatening, false) as is_life_threatening,
+    coalesce(o.is_hospitalization, false) as is_hospitalization
 from demo_seg as d
 left join outc_case as o
     on d.primary_id = o.primary_id

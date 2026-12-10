@@ -93,13 +93,13 @@ suspect_drug as (
         end as route_group,
         case
             when dose_amount is null
-             and verbatim_dose_text is not null                         then 1
+             and verbatim_dose_text is not null                         then true
             when regexp_contains(
                      lower(concat(coalesce(verbatim_dose_text, ''), ' ', coalesce(dose_frequency, ''))),
                      r'titrat|taper|\bprn\b|as needed|as required|variable|varied|varies|adjust|increas|decreas|escalat'
                      r'|weekly|monthly|per week|per month|/week|/month|\bq\s?\d*\s?w(k)?\b|\bqw\b|\bqm\b|every\s+\d*\s*(week|month)'
-                 )                                                      then 1
-            else 0
+                 )                                                      then true
+            else false
         end as is_complex_dose
     from {{ ref('stg_FAERS__drug') }}
     where primary_id is not null
@@ -112,7 +112,7 @@ case_route as (
     select
         primary_id,
         route_group,
-        case when max(is_complex_dose) = 1 then 'Complex' else 'Simple/Numeric' end as complex_dose_status
+        case when logical_or(is_complex_dose) then 'Complex' else 'Simple/Numeric' end as complex_dose_status
     from suspect_drug
     group by primary_id, route_group
 
@@ -122,9 +122,9 @@ outc_case as (
 
     select
         primary_id,
-        max(case when outcome_code = 'DE' then 1 else 0 end) as is_death,
-        max(case when outcome_code = 'LT' then 1 else 0 end) as is_life_threatening,
-        max(case when outcome_code = 'HO' then 1 else 0 end) as is_hospitalization
+        logical_or(outcome_code = 'DE') as is_death,
+        logical_or(outcome_code = 'LT') as is_life_threatening,
+        logical_or(outcome_code = 'HO') as is_hospitalization
     from {{ ref('stg_FAERS__outc') }}
     group by primary_id
 
@@ -137,9 +137,9 @@ select
     s.weight_band,
     r.route_group,
     r.complex_dose_status,
-    coalesce(o.is_death, 0)            as is_death,
-    coalesce(o.is_life_threatening, 0) as is_life_threatening,
-    coalesce(o.is_hospitalization, 0)  as is_hospitalization
+    coalesce(o.is_death, false) as is_death,
+    coalesce(o.is_life_threatening, false) as is_life_threatening,
+    coalesce(o.is_hospitalization, false) as is_hospitalization
 from demo_seg as s
 inner join case_route as r
     on s.primary_id = r.primary_id

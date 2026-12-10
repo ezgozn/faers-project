@@ -90,8 +90,8 @@ outc_case as (
 
     select
         primary_id,
-        max(case when outcome_code = 'HO' then 1 else 0 end) as is_hospitalization,
-        max(case when outcome_code = 'DE' then 1 else 0 end) as is_death
+        logical_or(outcome_code = 'HO') as is_hospitalization,
+        logical_or(outcome_code = 'DE') as is_death
     from {{ ref('stg_FAERS__outc') }}
     group by primary_id
 
@@ -109,8 +109,8 @@ select
         when c.n_drugs <= 9             then '5-9'
         else                                 '10+'
     end as polypharmacy_band,
-    coalesce(o.is_hospitalization, 0) as is_hospitalization,
-    coalesce(o.is_death, 0)           as is_death
+    coalesce(o.is_hospitalization, false) as is_hospitalization,
+    coalesce(o.is_death, false) as is_death
 from weight_seg as w
 left join drug_cnt as c
     on w.primary_id = c.primary_id

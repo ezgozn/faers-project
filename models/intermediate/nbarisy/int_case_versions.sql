@@ -1,7 +1,7 @@
 -- Q08 satır bazlı hali: son versiyon vaka başına versiyon bandı, takip süresi, son versiyon sonuç bayrakları (DE/LT/HO/DS)
 -- ve (varsa) ilk versiyon (v1) sonuç bayrakları.
 -- Grain: 1 satır / tekilleştirilmiş son versiyon vaka (case_id) -> primary_id
--- is_escalation_case = 1 : case_id'de hem case_version = 1 hem de son versiyon > 1 var (v1_* sütunları dolu).
+-- is_escalation_case = TRUE : case_id'de hem case_version = 1 hem de son versiyon > 1 var (v1_* sütunları dolu).
 -- Diğer vakalarda v1_* sütunları NULL.
 
 with demo_all as (
@@ -95,10 +95,10 @@ outc_case as (
 
     select
         primary_id,
-        max(case when outcome_code = 'DE' then 1 else 0 end) as is_death,
-        max(case when outcome_code = 'LT' then 1 else 0 end) as is_life_threatening,
-        max(case when outcome_code = 'HO' then 1 else 0 end) as is_hospitalization,
-        max(case when outcome_code = 'DS' then 1 else 0 end) as is_disability
+        logical_or(outcome_code = 'DE') as is_death,
+        logical_or(outcome_code = 'LT') as is_life_threatening,
+        logical_or(outcome_code = 'HO') as is_hospitalization,
+        logical_or(outcome_code = 'DS') as is_disability
     from {{ ref('stg_FAERS__outc') }}
     group by primary_id
 
@@ -126,14 +126,14 @@ select
     f.age_group,
     f.sex_group,
     f.followup_days,
-    coalesce(o.is_death, 0)            as is_death,
-    coalesce(o.is_life_threatening, 0) as is_life_threatening,
-    coalesce(o.is_hospitalization, 0)  as is_hospitalization,
-    coalesce(o.is_disability, 0)       as is_disability,
-    (v.case_id is not null and f.case_version_num > 1) as is_escalation_case,
-    case when v.case_id is not null and f.case_version_num > 1 then coalesce(o1.is_death, 0)           end as v1_death,
-    case when v.case_id is not null and f.case_version_num > 1 then coalesce(o1.is_hospitalization, 0) end as v1_hospitalization,
-    case when v.case_id is not null and f.case_version_num > 1 then coalesce(o1.is_disability, 0)      end as v1_disability
+    coalesce(o.is_death, false) as is_death,
+    coalesce(o.is_life_threatening, false) as is_life_threatening,
+    coalesce(o.is_hospitalization, false) as is_hospitalization,
+    coalesce(o.is_disability, false) as is_disability,
+    coalesce(v.case_id is not null and f.case_version_num > 1, false) as is_escalation_case,
+    case when v.case_id is not null and f.case_version_num > 1 then coalesce(o1.is_death, false) end as v1_death,
+    case when v.case_id is not null and f.case_version_num > 1 then coalesce(o1.is_hospitalization, false) end as v1_hospitalization,
+    case when v.case_id is not null and f.case_version_num > 1 then coalesce(o1.is_disability, false) end as v1_disability
 from final_seg as f
 left join outc_case as o
     on f.primary_id = o.primary_id

@@ -68,9 +68,7 @@ demo_seg as (
             when age_in_years < 75               then '65-74'
             else                                      '75+'
         end as age_group,
-        case
-            when age_in_years >= 65 and age_in_years <= 120 then 1 else 0
-        end as is_geriatric,
+        coalesce(age_in_years >= 65 and age_in_years <= 120, false) as is_geriatric,
         case
             when weight_kg is null                  then 'Unknown'
             when weight_kg < 20 or weight_kg > 300  then 'Outlier'
@@ -102,8 +100,8 @@ outc_case as (
 
     select
         primary_id,
-        max(case when outcome_code = 'DE' then 1 else 0 end) as is_death,
-        max(case when outcome_code = 'HO' then 1 else 0 end) as is_hospitalization
+        logical_or(outcome_code = 'DE') as is_death,
+        logical_or(outcome_code = 'HO') as is_hospitalization
     from {{ ref('stg_FAERS__outc') }}
     group by primary_id
 
@@ -116,8 +114,8 @@ select
     s.is_geriatric,
     s.weight_band,
     date_diff(s.adverse_event_date, st.start_date, day) as time_to_onset_days,
-    coalesce(c.is_death, 0)           as is_death,
-    coalesce(c.is_hospitalization, 0) as is_hospitalization
+    coalesce(c.is_death, false) as is_death,
+    coalesce(c.is_hospitalization, false) as is_hospitalization
 from demo_seg as s
 inner join suspect_start as st
     on s.primary_id = st.primary_id

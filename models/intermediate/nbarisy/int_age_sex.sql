@@ -68,9 +68,9 @@ outc_case as (
 
     select
         primary_id,
-        max(case when outcome_code = 'DE' then 1 else 0 end) as is_death,
-        max(case when outcome_code = 'LT' then 1 else 0 end) as is_life_threatening,
-        max(case when outcome_code = 'HO' then 1 else 0 end) as is_hospitalization
+        logical_or(outcome_code = 'DE') as is_death,
+        logical_or(outcome_code = 'LT') as is_life_threatening,
+        logical_or(outcome_code = 'HO') as is_hospitalization
     from {{ ref('stg_FAERS__outc') }}
     group by primary_id
 
@@ -81,9 +81,9 @@ select
     a.case_id,
     a.age_group,
     a.sex_group,
-    coalesce(o.is_death, 0)            as is_death,
-    coalesce(o.is_life_threatening, 0) as is_life_threatening,
-    coalesce(o.is_hospitalization, 0)  as is_hospitalization
+    coalesce(o.is_death, false) as is_death,
+    coalesce(o.is_life_threatening, false) as is_life_threatening,
+    coalesce(o.is_hospitalization, false) as is_hospitalization
 from age_seg as a
 left join outc_case as o
     on a.primary_id = o.primary_id
