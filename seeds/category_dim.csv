@@ -1,0 +1,26 @@
+category,category_tr,category_family,category_family_tr,category_group,category_group_tr,sort_order
+Cancer,Kanser,Neoplasms,Tümörler,Medical event,Tıbbi olay,1
+Benign neoplasms,İyi huylu tümörler,Neoplasms,Tümörler,Medical event,Tıbbi olay,2
+Cardiovascular,Kalp ve damar,Heart and lungs,Kalp ve akciğer,Medical event,Tıbbi olay,3
+Respiratory,Solunum,Heart and lungs,Kalp ve akciğer,Medical event,Tıbbi olay,4
+Nervous system,Sinir sistemi,Brain and mind,Beyin ve ruh sağlığı,Medical event,Tıbbi olay,5
+Psychiatric,Psikiyatrik,Brain and mind,Beyin ve ruh sağlığı,Medical event,Tıbbi olay,6
+Gastrointestinal,Sindirim,Digestive system,Sindirim sistemi,Medical event,Tıbbi olay,7
+Hepatobiliary,Karaciğer ve safra,Digestive system,Sindirim sistemi,Medical event,Tıbbi olay,8
+Diabetes,Diyabet,Metabolic and endocrine,Metabolizma ve hormonlar,Medical event,Tıbbi olay,9
+Metabolic and endocrine,Metabolizma ve endokrin,Metabolic and endocrine,Metabolizma ve hormonlar,Medical event,Tıbbi olay,10
+Infections,Enfeksiyonlar,Infections,Enfeksiyonlar,Medical event,Tıbbi olay,11
+COVID-19,COVID-19,Infections,Enfeksiyonlar,Medical event,Tıbbi olay,12
+Blood and immune system,Kan ve bağışıklık,Blood and immune system,Kan ve bağışıklık,Medical event,Tıbbi olay,13
+Skin,Deri,Skin,Deri,Medical event,Tıbbi olay,14
+Musculoskeletal and injuries,Kas-iskelet ve yaralanmalar,Musculoskeletal and injuries,Kas-iskelet ve yaralanmalar,Medical event,Tıbbi olay,15
+Renal and urinary,Böbrek ve idrar,Renal and urinary,Böbrek ve idrar,Medical event,Tıbbi olay,16
+Reproductive and pregnancy,Üreme ve gebelik,Reproductive and pregnancy,Üreme ve gebelik,Medical event,Tıbbi olay,17
+Eye and ear,Göz ve kulak,Eye and ear,Göz ve kulak,Medical event,Tıbbi olay,18
+"General, administration site and investigations","Genel durum, uygulama yeri ve tetkikler",General and outcomes,Genel durum ve sonuçlar,Medical event,Tıbbi olay,19
+Death,Ölüm,General and outcomes,Genel durum ve sonuçlar,Medical event,Tıbbi olay,20
+Product use and medication issues,Kullanım ve ürün sorunları,Use and treatment issues,Kullanım ve tedavi sorunları,Non-medical,Tıbbi olmayan,21
+Treatment course and lack of efficacy,Tedavi seyri ve etkisizlik,Use and treatment issues,Kullanım ve tedavi sorunları,Non-medical,Tıbbi olmayan,22
+Supportive and preventive therapy,Destek ve önleyici tedavi,Unclassified and supportive,Sınıflanmamış ve destek,Other,Diğer,23
+Unknown indication,Bilinmeyen endikasyon,Unclassified and supportive,Sınıflanmamış ve destek,Other,Diğer,24
+Other,Diğer,Unclassified and supportive,Sınıflanmamış ve destek,Other,Diğer,25
