@@ -1,5 +1,5 @@
 -- Q07 satır bazlı hali: geçerli tarihli vaka başına time_to_onset_days (olay tarihi - en erken PS/SS tedavi başlangıcı),
--- yaş grubu, geriatrik bayrağı, kilo bandı ve sonuç bayrakları (DE / HO).
+-- yaş grubu, geriatrik bayrağı ve kilo bandı.
 -- Grain: 1 satır / tekilleştirilmiş vaka (case_id) -> primary_id; yalnızca 0 <= onset <= 3650 gün olanlar.
 -- adverse_event_date ve start_date staging'de zaten DATE tipinde (kısmi tarihler NULL).
 
@@ -94,17 +94,6 @@ suspect_start as (
       and t.start_date is not null
     group by t.primary_id
 
-),
-
-outc_case as (
-
-    select
-        primary_id,
-        logical_or(outcome_code = 'DE') as is_death,
-        logical_or(outcome_code = 'HO') as is_hospitalization
-    from {{ ref('stg_FAERS__outc') }}
-    group by primary_id
-
 )
 
 select
@@ -113,13 +102,9 @@ select
     s.age_group,
     s.is_geriatric,
     s.weight_band,
-    date_diff(s.adverse_event_date, st.start_date, day) as time_to_onset_days,
-    coalesce(c.is_death, false) as is_death,
-    coalesce(c.is_hospitalization, false) as is_hospitalization
+    date_diff(s.adverse_event_date, st.start_date, day) as time_to_onset_days
 from demo_seg as s
 inner join suspect_start as st
     on s.primary_id = st.primary_id
-left join outc_case as c
-    on s.primary_id = c.primary_id
 where s.adverse_event_date is not null
   and date_diff(s.adverse_event_date, st.start_date, day) between 0 and 3650
