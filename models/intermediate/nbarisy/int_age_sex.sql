@@ -1,0 +1,89 @@
+-- Q02 satır bazlı hali: son versiyon vaka başına yaş grubu, cinsiyet grubu ve sonuç bayrakları (DE / LT / HO).
+-- Grain: 1 satır / tekilleştirilmiş vaka (case_id) -> primary_id
+
+with demo_case as (
+
+    select
+        primary_id,
+        case_id,
+        quarter,
+        age,
+        age_unit,
+        sex
+    from {{ ref('stg_FAERS__demo') }}
+    where primary_id is not null
+      and case_id is not null
+    qualify row_number() over (
+        partition by case_id
+        order by safe_cast(case_version as int64) desc, quarter desc, primary_id desc
+    ) = 1
+
+),
+
+age_std as (
+
+    select
+        *,
+        case
+            when age is null then null
+            when age = 0 then 0.0
+            when age_unit = 'DEC' then age * 10
+            when age_unit = 'YR'  then age
+            when age_unit = 'MON' then age / 12
+            when age_unit = 'WK'  then age * 7 / 365.25
+            when age_unit = 'DY'  then age / 365.25
+            when age_unit = 'HR'  then age / 8766
+        end as age_in_years
+    from demo_case
+
+),
+
+age_seg as (
+
+    select
+        primary_id,
+        case_id,
+        case
+            when sex in ('F', 'M') then sex
+            else 'OTHER_UNKNOWN'
+        end as sex_group,
+        case
+            when age_in_years is null            then 'Unknown'
+            when age_in_years < 0
+              or age_in_years > 120              then 'Outlier'
+            when age = 0                         then '0 (Fetus/Neonate)'
+            when age_in_years < 1                then '<1'
+            when age_in_years < 12               then '1-11'
+            when age_in_years < 18               then '12-17'
+            when age_in_years < 45               then '18-44'
+            when age_in_years < 65               then '45-64'
+            when age_in_years < 75               then '65-74'
+            else                                      '75+'
+        end as age_group
+    from age_std
+
+),
+
+outc_case as (
+
+    select
+        primary_id,
+        logical_or(outcome_code = 'DE') as is_death,
+        logical_or(outcome_code = 'LT') as is_life_threatening,
+        logical_or(outcome_code = 'HO') as is_hospitalization
+    from {{ ref('stg_FAERS__outc') }}
+    group by primary_id
+
+)
+
+select
+    a.primary_id,
+    a.case_id,
+    a.age_group,
+    a.sex_group,
+    coalesce(o.is_death, false) as is_death,
+    coalesce(o.is_life_threatening, false) as is_life_threatening,
+    coalesce(o.is_hospitalization, false) as is_hospitalization
+from age_seg as a
+left join outc_case as o
+    on a.primary_id = o.primary_id

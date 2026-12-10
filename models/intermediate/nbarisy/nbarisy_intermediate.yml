@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: int_fetus_neonate
+    description: >
+      Q01 satır bazlı view. Son versiyon (case_id başına) vaka başına yaş grubu, age=0 alt grubu
+      (Fetüs / Gebelik Maruziyeti, Yenidoğan / İnfant, Diğer) ve DE/LT/HO/CA sonuç bayrakları.
+      Grain: 1 satır / tekilleştirilmiş vaka (primary_id, quarter).
+
+  - name: int_age_sex
+    description: >
+      Q02 satır bazlı view. Son versiyon vaka başına yaş grubu, cinsiyet grubu (F, M, OTHER_UNKNOWN)
+      ve primary_id bazlı DE/LT/HO bayrakları. Grain: 1 satır / tekilleştirilmiş vaka (primary_id).
+
+  - name: int_elderly_cases
+    description: >
+      Q03 satır bazlı view. 65-120 yaş vaka başına kilo bandı, tekil ilaç sayısı (n_drugs), polifarmasi bandı
+      ve HO/DE bayrakları. Grain: 1 satır / tekilleştirilmiş geriatrik vaka (primary_id).
+
+  - name: int_reporter_quality
+    description: >
+      Q04 satır bazlı view. Son versiyon vaka başına yaş grubu, bildirimci tipi (MD/PH/OT/LW/CN/NULL/Unknown),
+      demografik doluluk segmenti (yaş/cinsiyet/kilo) ve DE/LT/HO bayrakları.
+      Grain: 1 satır / tekilleştirilmiş vaka (primary_id).
+
+  - name: int_case_reactions
+    description: >
+      Q05 satır bazlı view. Tekilleştirilmiş (primary_id, pt) reaksiyonları; yaş grubu, cinsiyet grubu ve
+      DE/LT/HO/ciddi bayrakları ile. Segment toplamı ve ilk 10 sıralaması tüketici sorguda yapılır.
+      Grain: 1 satır / (primary_id, pt).
+
+  - name: int_drug_routes
+    description: >
+      Q06 satır bazlı view. Şüpheli (PS/SS) ilaçlar için vaka × uygulama yolu grubu; yaş grubu, kilo bandı,
+      karmaşık doz durumu ve DE/LT/HO bayrakları. Grain: 1 satır / (primary_id, route_group).
+
+  - name: int_onset_days
+    description: >
+      Q07 satır bazlı view. Geçerli tarihli vaka başına time_to_onset_days (olay tarihi - en erken PS/SS
+      tedavi başlangıcı, 0-3650 gün), yaş grubu, geriatrik bayrağı, kilo bandı ve DE/HO bayrakları.
+      Grain: 1 satır / tekilleştirilmiş vaka (primary_id).
+
+  - name: int_case_versions
+    description: >
+      Q08 satır bazlı view. Son versiyon vaka başına versiyon bandı, takip süresi (gün), son versiyon
+      DE/LT/HO/DS bayrakları ve çok versiyonlu vakalarda ilk versiyon (v1_*) bayrakları.
+      Grain: 1 satır / tekilleştirilmiş son versiyon vaka (primary_id).
