@@ -47,3 +47,51 @@ models:
       Sonuç bayraklarının (is_death, is_life_threatening, is_hospitalization, is_disability, v1_*) ana referans
       görünümüdür; diğer view'lar primary_id ile buna join edilir.
       Grain: 1 satır / tekilleştirilmiş son versiyon vaka (primary_id).
+
+
+  - name: int_drug_signals
+    description: >
+      Son versiyon vaka başına ilaç sayıları, polifarmasi bandı, etkileşim ve dechallenge / rechallenge bayrakları.
+      Sonuç bayrakları int_case_versions'tadır (primary_id ile join edilir).
+      Grain: 1 satır / tekilleştirilmiş son versiyon vaka (primary_id).
+    columns:
+      - name: primary_id
+        description: Son versiyon vaka kimliği (STRING).
+      - name: n_total_drugs
+        description: Vakadaki tekil ilaç sayısı, COALESCE(active_ingredient, drug_name) bazında (INT64).
+      - name: n_suspect_drugs
+        description: Tekil şüpheli (PS/SS) ilaç sayısı (INT64).
+      - name: n_concomitant_drugs
+        description: Tekil eşzamanlı (C) ilaç sayısı (INT64).
+      - name: polypharmacy_band
+        description: n_total_drugs değerine göre No drug record / 1 / 2-4 / 5-9 / 10+ (int_elderly_cases ile aynı).
+      - name: has_drug_interaction
+        description: BOOL (TRUE/FALSE). Etkileşim (I) rolünde ilaç var mı.
+      - name: has_valid_dechal
+        description: BOOL (TRUE/FALSE). Şüpheli ilaçlarda dechal Y veya N var mı.
+      - name: has_positive_dechal
+        description: BOOL (TRUE/FALSE). Şüpheli ilaç kesilince yan etki durdu mu (dechal = Y).
+      - name: has_valid_rechal
+        description: BOOL (TRUE/FALSE). Şüpheli ilaçlarda rechal Y veya N var mı.
+      - name: has_positive_rechal
+        description: BOOL (TRUE/FALSE). Şüpheli ilaca tekrar başlanınca yan etki nüksetti mi (rechal = Y).
+
+  - name: int_case_geography
+    description: >
+      Son versiyon vaka başına olay ve bildirimci ülkesi, bölge grubu, US ve sınır ötesi bayrakları.
+      Grain: 1 satır / tekilleştirilmiş son versiyon vaka (primary_id).
+    columns:
+      - name: primary_id
+        description: Son versiyon vaka kimliği (STRING).
+      - name: event_country
+        description: Olay ülkesi kodu; boş veya geçersizse Unknown.
+      - name: reporter_country
+        description: Bildirimci ülkesi kodu; boş veya geçersizse Unknown.
+      - name: region_group
+        description: >
+          event_country (Unknown ise reporter_country) bazlı bölge: North America, Europe, Asia, South America,
+          Oceania, Middle East & Africa, Other (AQ), Unknown.
+      - name: is_us_report
+        description: BOOL (TRUE/FALSE). Olay veya bildirimci ülkesi US mi.
+      - name: is_cross_border
+        description: BOOL (TRUE/FALSE). İki ülke de biliniyor ve birbirinden farklı mı.
