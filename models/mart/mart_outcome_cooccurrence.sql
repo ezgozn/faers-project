@@ -2,10 +2,7 @@
 
 select
     case_id,
-    primary_id,
-    quarter,
     outcome_1,
-    outcome_2,
-    outcome_pair
+    outcome_2
 
 from {{ ref('int_case_outcome_pairs') }}
