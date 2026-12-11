@@ -8,27 +8,45 @@ with cases as (
         report_quarter,
         report_month,
         covid_period
+
     from {{ ref('int_temporal__cases') }}
+
+),
+
+covid_terms as (
+
+    select distinct
+        upper(trim(term)) as term
+
+    from {{ ref('stg_FAERS__pt_category_mapping') }}
+
+    where category = 'COVID-19'
 
 ),
 
 covid_indications as (
 
     select distinct
-        primary_id,
-        quarter
-    from {{ ref('int_FAERS__indi') }}
-    where upper(indi_pt) like '%COVID%'
+        i.primary_id,
+        i.quarter
+
+    from {{ ref('int_FAERS__indi') }} i
+
+    inner join covid_terms t
+        on upper(trim(i.indi_pt)) = t.term
 
 ),
 
 covid_reactions as (
 
     select distinct
-        primary_id,
-        quarter
-    from {{ ref('int_FAERS__reac') }}
-    where upper(pt) like '%COVID%'
+        r.primary_id,
+        r.quarter
+
+    from {{ ref('int_FAERS__reac') }} r
+
+    inner join covid_terms t
+        on upper(trim(r.pt)) = t.term
 
 ),
 
@@ -37,32 +55,36 @@ covid_drugs as (
     select distinct
         primary_id,
         quarter
+
     from {{ ref('int_FAERS__drug') }}
-    where
-        regexp_contains(
+
+    where regexp_contains(
+        upper(drug_name),
+        r'COMIRNATY|SPIKEVAX|VAXZEVRIA|NUVAXOVID|COVISHIELD|CORONAVAC|COVAXIN'
+    )
+
+    or upper(active_ingredient) in (
+        'TOZINAMERAN',
+        'ELASOMERAN',
+        'CX-024414',
+        'CX-046684',
+        'AZD-1222',
+        'AD26.COV2.S'
+    )
+
+    or (
+        upper(drug_name) like '%COVID%'
+        and regexp_contains(
             upper(drug_name),
-            r'COMIRNATY|SPIKEVAX|VAXZEVRIA|NUVAXOVID|COVISHIELD|CORONAVAC|COVAXIN'
+            r'VACC|BOOSTER|IMMUNIS|IMMUNIZ|CONVALESCENT PLASMA'
         )
-        or upper(active_ingredient) in (
-            'TOZINAMERAN',
-            'ELASOMERAN',
-            'CX-024414',
-            'CX-046684',
-            'AZD-1222',
-            'AD26.COV2.S'
-        )
-        or (
-            upper(drug_name) like '%COVID%'
-            and regexp_contains(
-                upper(drug_name),
-                r'VACC|BOOSTER|IMMUNIS|IMMUNIZ|CONVALESCENT PLASMA'
-            )
-        )
-        or upper(active_ingredient) in (
-            'COVID-19 VACCINE',
-            'COVID-19 VACCINE NOS',
-            'COVID-19 CONVALESCENT PLASMA'
-        )
+    )
+
+    or upper(active_ingredient) in (
+        'COVID-19 VACCINE',
+        'COVID-19 VACCINE NOS',
+        'COVID-19 CONVALESCENT PLASMA'
+    )
 
 ),
 
@@ -70,6 +92,7 @@ covid_flags as (
 
     select
         c.*,
+
         i.primary_id is not null as is_covid_indication,
         r.primary_id is not null as is_covid_reaction,
         d.primary_id is not null as is_covid_drug
@@ -92,6 +115,7 @@ covid_flags as (
 
 select
     *,
+
     (
         is_covid_indication
         or is_covid_reaction

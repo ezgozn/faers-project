@@ -1,0 +1,225 @@
+version: 2
+
+models:
+  - name: mart_datacard_overview
+    description: >
+      Genel sunum KPI tablosu. Grain: (quarter, reporter_type).
+    columns:
+      - name: quarter
+        description: "Son versiyon vakanın FAERS çeyreği."
+        data_tests:
+          - not_null
+      - name: reporter_type
+        description: "MD / PH / OT / LW / CN / NULL/Unknown."
+        data_tests:
+          - not_null
+      - name: case_count
+        description: "Tekil vaka sayısı."
+        data_tests:
+          - not_null
+      - name: median_age
+        description: "Yaklaşık medyan yaş (0-120); toplanamaz."
+      - name: overall_median_age
+        description: "Tüm vakalarda yaklaşık medyan yaş (0-120); her satırda aynı. Tableau'da SUM değil MIN veya AVG kullanın. Çeyrek ve bildirimci filtrelerinden etkilenmez."
+        data_tests:
+          - not_null
+      - name: serious_case_count
+        description: "Ölüm, hayati tehlike, yatış veya sakatlık içeren vaka sayısı."
+        data_tests:
+          - not_null
+      - name: death_case_count
+        description: "Ölümlü vaka sayısı."
+        data_tests:
+          - not_null
+      - name: us_report_count
+        description: "Olay veya bildirimci ülkesi US olan vaka sayısı."
+        data_tests:
+          - not_null
+      - name: sum_total_drugs
+        description: "Tekil ilaç sayılarının toplamı."
+        data_tests:
+          - not_null
+      - name: avg_drugs_per_case
+        description: "Satır içi ortalama ilaç sayısı; toplanamaz."
+        data_tests:
+          - not_null
+
+  - name: mart_demographics_special_groups
+    description: >
+      Demografi, fetüs/yenidoğan ve 65+ polifarmasi. Grain: tüm boyut kolonları.
+    columns:
+      - name: age_group
+        description: "Yaş grubu."
+        data_tests:
+          - not_null
+      - name: sex
+        description: "F / M / OTHER_UNKNOWN."
+        data_tests:
+          - not_null
+      - name: fetus_neonate_category
+        description: "age=0 alt grubu; diğerleri 'Not age=0'."
+        data_tests:
+          - not_null
+      - name: weight_band
+        description: "65-120 yaş kilo bandı; diğerleri 'Not 65+'."
+        data_tests:
+          - not_null
+      - name: polypharmacy_band
+        description: "Tekil ilaç sayısı bandı (tüm yaşlar)."
+        data_tests:
+          - not_null
+      - name: is_serious
+        description: "Ölüm, hayati tehlike, yatış veya sakatlık."
+        data_tests:
+          - not_null
+      - name: is_death
+        description: "Ölüm."
+        data_tests:
+          - not_null
+      - name: case_count
+        description: "Tekil vaka sayısı."
+        data_tests:
+          - not_null
+      - name: sum_total_drugs
+        description: "Toplam ilaç sayılarının toplamı."
+        data_tests:
+          - not_null
+      - name: sum_suspect_drugs
+        description: "Şüpheli ilaç sayılarının toplamı."
+        data_tests:
+          - not_null
+
+  - name: mart_reporter_quality
+    description: >
+      Bildirimci tipi ve veri doluluk skoru. Grain: (reporter_type, region_group, is_serious).
+    columns:
+      - name: reporter_type
+        description: "MD / PH / OT / LW / CN / NULL/Unknown."
+        data_tests:
+          - not_null
+      - name: region_group
+        description: "Bölge grubu."
+        data_tests:
+          - not_null
+      - name: is_serious
+        description: "Ölüm, hayati tehlike, yatış veya sakatlık."
+        data_tests:
+          - not_null
+      - name: case_count
+        description: "Tekil vaka sayısı (pay kolonlarının paydası)."
+        data_tests:
+          - not_null
+      - name: age_filled_case_count
+        description: "Yaşı geçerli vaka sayısı."
+        data_tests:
+          - not_null
+      - name: sex_filled_case_count
+        description: "Cinsiyeti F/M olan vaka sayısı."
+        data_tests:
+          - not_null
+      - name: weight_filled_case_count
+        description: "Kilosu geçerli vaka sayısı."
+        data_tests:
+          - not_null
+      - name: complete_case_count
+        description: "Üç alanı da dolu vaka sayısı."
+        data_tests:
+          - not_null
+      - name: sum_completeness_score
+        description: "Vaka skorlarının (0-3) toplamı."
+        data_tests:
+          - not_null
+      - name: avg_completeness_score
+        description: "Satır içi ortalama skor; toplanamaz."
+        data_tests:
+          - not_null
+
+  - name: mart_drug_routes_by_age
+    description: >
+      Yaş grubuna göre uygulama yolu ve karmaşık dozaj. Grain: tüm boyut kolonları; vaka tek satırda.
+    columns:
+      - name: age_group
+        description: "Yaş grubu."
+        data_tests:
+          - not_null
+      - name: sex
+        description: "F / M / OTHER_UNKNOWN."
+        data_tests:
+          - not_null
+      - name: route_category
+        description: "Şüpheli ilaç yolu; birden fazlaysa 'Multiple Routes', yoksa 'No suspect drug'."
+        data_tests:
+          - not_null
+      - name: complex_dose_status
+        description: "Complex / Simple/Numeric / No suspect drug."
+        data_tests:
+          - not_null
+      - name: is_serious
+        description: "Ölüm, hayati tehlike, yatış veya sakatlık."
+        data_tests:
+          - not_null
+      - name: case_count
+        description: "Tekil vaka sayısı."
+        data_tests:
+          - not_null
+      - name: complex_dose_case_count
+        description: "Karmaşık dozajlı vaka sayısı."
+        data_tests:
+          - not_null
+      - name: drug_interaction_case_count
+        description: "İlaç etkileşimli (I rolü) vaka sayısı."
+        data_tests:
+          - not_null
+
+  - name: mart_onset_and_versions
+    description: >
+      Ortaya çıkış süresi ve çok versiyonlu ciddiyet artışı. Grain: tüm boyut kolonları.
+    columns:
+      - name: age_group
+        description: "Yaş grubu."
+        data_tests:
+          - not_null
+      - name: sex
+        description: "F / M / OTHER_UNKNOWN."
+        data_tests:
+          - not_null
+      - name: version_status
+        description: "Single version / Multi-version / Unknown."
+        data_tests:
+          - not_null
+      - name: escalation_status
+        description: "Escalated / Not escalated / Not comparable (v1 yok veya tek versiyon)."
+        data_tests:
+          - not_null
+      - name: onset_day_band
+        description: "Ortaya çıkış gün bandı."
+        data_tests:
+          - not_null
+      - name: case_count
+        description: "Tekil vaka sayısı."
+        data_tests:
+          - not_null
+      - name: valid_onset_case_count
+        description: "Geçerli başlangıç günü olan vaka sayısı."
+        data_tests:
+          - not_null
+      - name: p25_onset_days
+        description: "P25 gün (APPROX_QUANTILES); geçerli gün yoksa NULL."
+      - name: median_onset_days
+        description: "Medyan gün."
+      - name: p75_onset_days
+        description: "P75 gün."
+      - name: multi_version_case_count
+        description: "Çok versiyonlu vaka sayısı."
+        data_tests:
+          - not_null
+      - name: escalated_case_count
+        description: "Ciddiyeti artan vaka sayısı."
+        data_tests:
+          - not_null
+      - name: age_group_p25_onset_days
+        description: "Yalnızca age_group bazında P25 onset günü (geçerli onset'li vakalar); grubun tüm satırlarında aynı. Tableau'da SUM değil MIN veya AVG kullanın. Diğer boyut filtrelerinden etkilenmez."
+      - name: age_group_median_onset_days
+        description: "Yalnızca age_group bazında Medyan onset günü (geçerli onset'li vakalar); grubun tüm satırlarında aynı. Tableau'da SUM değil MIN veya AVG kullanın. Diğer boyut filtrelerinden etkilenmez."
+      - name: age_group_p75_onset_days
+        description: "Yalnızca age_group bazında P75 onset günü (geçerli onset'li vakalar); grubun tüm satırlarında aynı. Tableau'da SUM değil MIN veya AVG kullanın. Diğer boyut filtrelerinden etkilenmez."
