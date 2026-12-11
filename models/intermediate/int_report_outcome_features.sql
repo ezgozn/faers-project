@@ -1,71 +1,91 @@
 {{ config(materialized='view') }}
 
-with drugs as (
-
-    select
-        primary_id,
-        drug_sequence_number,
-        drug_role_code,
-        nullif(upper(trim(drug_name)), '')
-            as drug_name
-
-    from {{ ref('int_FAERS__drug') }}
-
-),
-
-aggregated as (
+with aggregated as (
 
     select
         primary_id,
 
-        count(distinct drug_sequence_number)
-            as drug_count,
+        count(distinct outcome_code)
+            as outcome_count,
 
-        count(distinct drug_name)
-            as distinct_drug_count,
+        countif(outcome_code = 'DE') > 0
+            as has_death,
 
-        count(distinct case
-            when drug_role_code = 'PS'
-            then drug_sequence_number
-        end) as primary_suspect_count,
+        countif(outcome_code = 'HO') > 0
+            as has_hospitalization,
 
-        count(distinct case
-            when drug_role_code = 'C'
-            then drug_sequence_number
-        end) as concomitant_drug_count
+        countif(outcome_code = 'LT') > 0
+            as has_life_threatening,
 
-    from drugs
+        countif(outcome_code = 'DS') > 0
+            as has_disability,
+
+        countif(outcome_code = 'CA') > 0
+            as has_congenital_anomaly,
+
+        countif(outcome_code = 'RI') > 0
+            as has_required_intervention,
+
+        countif(outcome_code = 'OT') > 0
+            as has_other_serious,
+
+        string_agg(
+            distinct outcome_code,
+            ' + '
+            order by outcome_code
+        ) as outcome_combination
+
+    from {{ ref('int_FAERS__outc') }}
+
+    where outcome_code in (
+        'DE', 'HO', 'LT', 'DS',
+        'CA', 'RI', 'OT'
+    )
 
     group by primary_id
 
-),
-
-features as (
-
-    select
-        *,
-
-        case
-            when distinct_drug_count = 0 then 'Unknown'
-            when distinct_drug_count = 1 then '1'
-            when distinct_drug_count < 5 then '2-4'
-            when distinct_drug_count < 10 then '5-9'
-            else '10+'
-        end as drug_count_group,
-
-        case
-            when distinct_drug_count > 0
-            then distinct_drug_count > 1
-        end as has_multiple_drugs,
-
-        case
-            when distinct_drug_count > 0
-            then distinct_drug_count >= 5
-        end as has_five_plus_drugs
-
-    from aggregated
-
 )
 
-select *
-from features
+select
+    *,
+
+    outcome_count > 0
+        as has_documented_serious_outcome,
+
+    outcome_count > 1
+        as has_multiple_outcomes,
+
+    has_other_serious and outcome_count = 1
+        as has_other_serious_only,
+
+    has_death or has_life_threatening
+        as has_de_or_lt,
+
+    has_death and has_hospitalization
+        as has_de_and_ho,
+
+    -- NEW: Age hypothesis
+    has_death or has_hospitalization
+        as has_de_or_ho,
+
+    -- NEW: Death & Life-Threatening co-occurrence
+    has_death and has_life_threatening
+        as has_de_and_lt,
+
+    has_hospitalization or has_life_threatening
+        as has_ho_or_lt,
+
+    has_death and not has_life_threatening
+        as has_de_without_lt,
+
+    has_life_threatening and not has_death
+        as has_lt_without_de,
+
+    case
+        when outcome_count = 1 then '1 Outcome'
+        when outcome_count = 2 then '2 Outcomes'
+        when outcome_count = 3 then '3 Outcomes'
+        else '4+ Outcomes'
+    end as outcome_count_group
+
+from aggregated
