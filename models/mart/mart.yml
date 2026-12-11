@@ -2,23 +2,78 @@ version: 2
 
 models:
   - name: mart_FAERS__category_reports
-    description: "Semptom kategorisi başına rapor sayısı ve birlikte ilaç kullanımı (C/I) olan rapor sayısı."
+    description: "Semptom kategorisi başına tekil rapor sayısı ve birlikte ilaç kullanımı (C/I) olan rapor sayısı. 1 satır = 1 kategori."
     columns:
       - name: pt_category
-        tests: [unique, not_null]
+        description: "Semptom kategorisi (hastanın yaşadığı olay, REAC pt'den)."
+        data_tests:
+          - unique
+          - not_null
+      - name: pt_category_tr
+        description: "Kategorinin Türkçe adı."
+      - name: pt_category_family
+        description: "Kategorinin bağlı olduğu aile (ara seviye)."
+      - name: pt_category_group
+        description: "Ana grup: Medical event / Non-medical / Other."
       - name: report_count
         description: "Kategoride en az bir semptomu olan tekil rapor sayısı."
+        data_tests:
+          - not_null
       - name: co_used_report_count
         description: "Raporda PS dışında eş zamanlı (C) ya da etkileşimli (I) ilaç olan rapor sayısı."
+      - name: interacting_report_count
+        description: "Raporda etkileşimli (I) ilaç olan rapor sayısı."
       - name: co_used_share
         description: "co_used_report_count / report_count"
 
   - name: mart_FAERS__drug_category
-    description: "PS (primary suspect) etken madde × semptom kategorisi başına tekil rapor sayısı."
+    description: "PS (primary suspect) etken madde x semptom kategorisi başına tekil rapor sayısı. 1 satır = 1 ilaç x 1 kategori."
     columns:
       - name: active_ingredient
-        tests: [not_null]
+        description: "Raporda PS olarak geçen etken madde."
+        data_tests:
+          - not_null
+      - name: pt_category
+        description: "Semptom kategorisi."
+        data_tests:
+          - not_null
       - name: report_count
         description: "İlacın PS olduğu ve kategoride semptom geçen tekil rapor sayısı."
+      - name: drug_report_count
+        description: "İlacın PS olduğu toplam tekil rapor sayısı."
       - name: share_of_drug_reports
-        description: "report_count / ilacın toplam PS rapor sayısı."
+        description: "report_count / drug_report_count. İlacın raporlarının yüzde kaçında bu kategori geçiyor."
+
+  - name: mart_FAERS__drug_category_signal
+    description: "Disproportionality analizi (PRR/ROR). PS etken madde x semptom kategorisi için 2x2 tablo ve sinyal ölçüleri. Sinyal nedensellik göstermez, inceleme gerektiren ilişkiyi gösterir."
+    columns:
+      - name: active_ingredient
+        description: "Raporda PS olarak geçen etken madde."
+        data_tests:
+          - not_null
+      - name: reac_pt_category
+        description: "Semptom kategorisi (hastanın yaşadığı olay)."
+        data_tests:
+          - not_null
+      - name: report_count
+        description: "a: İlacın PS olduğu ve kategoride semptom geçen rapor sayısı."
+      - name: drug_report_count
+        description: "a + b: İlacın PS olduğu toplam rapor sayısı."
+      - name: category_report_count
+        description: "a + c: Kategorinin geçtiği toplam rapor sayısı (tüm ilaçlar)."
+      - name: total_report_count
+        description: "N: PS ilacı ve en az bir semptomu olan tüm raporlar."
+      - name: prr
+        description: "Proportional Reporting Ratio: (a/(a+b)) / (c/(c+d))."
+      - name: ror
+        description: "Reporting Odds Ratio: (a*d) / (b*c)."
+      - name: ror_ci_lower
+        description: "ROR için yüzde 95 güven aralığının alt sınırı."
+      - name: ror_ci_upper
+        description: "ROR için yüzde 95 güven aralığının üst sınırı."
+      - name: chi_square
+        description: "Yates düzeltmeli ki-kare."
+      - name: is_signal_prr
+        description: "PRR >= 2, ki-kare >= 4 ve a >= 3 ise true (Evans kriteri)."
+      - name: is_signal_ror
+        description: "ROR alt güven sınırı > 1 ve a >= 3 ise true."
