@@ -5,7 +5,9 @@
 -- Ciddiyet artışı: v1'de olmayan ölüm, hastaneye yatış veya sakatlık bayrağının son versiyonda olması.
 -- (int_case_versions'ta v1 hayati tehlike bayrağı yoktur. is_escalation_case yalnızca v1 ile karşılaştırılabilir
 -- olduğunu gösterir.)
--- Yüzdelikler (p25/p50/p75) satırlar arasında toplanamaz veya ortalanamaz.
+-- p25/median/p75_onset_days satır grain'indedir; satırlar arasında toplanamaz veya ortalanamaz.
+-- age_group_* yüzdelikleri yalnızca yaş grubuna göre hesaplanır ve o grubun tüm satırlarında tekrarlanır
+-- (Tableau'da MIN veya AVG; SUM değil).
 
 with case_level as (
 
@@ -59,6 +61,18 @@ agg as (
     from case_level
     group by 1, 2, 3, 4, 5
 
+),
+
+age_group_onset as (
+
+    -- APPROX_QUANTILES NULL değerleri yok sayar: yalnızca geçerli onset günü olan vakalar.
+    select
+        age_group,
+        approx_quantiles(time_to_onset_days, 4) as onset_quartiles
+    from case_level
+    where time_to_onset_days is not null
+    group by age_group
+
 )
 
 select
@@ -69,9 +83,14 @@ select
     onset_day_band,
     case_count,
     valid_onset_case_count,
-    onset_quartiles[safe_offset(1)] as p25_onset_days,
-    onset_quartiles[safe_offset(2)] as median_onset_days,
-    onset_quartiles[safe_offset(3)] as p75_onset_days,
+    agg.onset_quartiles[safe_offset(1)] as p25_onset_days,
+    agg.onset_quartiles[safe_offset(2)] as median_onset_days,
+    agg.onset_quartiles[safe_offset(3)] as p75_onset_days,
     multi_version_case_count,
-    escalated_case_count
+    escalated_case_count,
+    g.onset_quartiles[safe_offset(1)] as age_group_p25_onset_days,
+    g.onset_quartiles[safe_offset(2)] as age_group_median_onset_days,
+    g.onset_quartiles[safe_offset(3)] as age_group_p75_onset_days
 from agg
+left join age_group_onset as g
+    using (age_group)

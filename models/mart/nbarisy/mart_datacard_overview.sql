@@ -3,6 +3,7 @@
 -- Genel sunum KPI tablosu.
 -- Grain: 1 satır / (quarter, reporter_type). Her vaka (primary_id) tek satıra düşer; sayım kolonları toplanabilir.
 -- median_age ve avg_drugs_per_case toplanamaz; ortalama için sum_total_drugs / case_count kullanılır.
+-- overall_median_age tüm vakaların medyanıdır ve her satırda aynıdır (Tableau'da MIN veya AVG; SUM değil).
 -- is_serious = ölüm, hayati tehlike, hastaneye yatış veya sakatlık (int_case_versions bayrakları).
 
 with demo as (
@@ -59,6 +60,13 @@ case_level as (
     left join {{ ref('int_drug_signals') }} as s
         on v.primary_id = s.primary_id
 
+),
+
+overall as (
+
+    select approx_quantiles(age_in_years, 2)[safe_offset(1)] as overall_median_age
+    from case_level
+
 )
 
 select
@@ -83,6 +91,8 @@ select
     countif(is_death) as death_case_count,
     countif(is_us_report) as us_report_count,
     sum(n_total_drugs) as sum_total_drugs,
-    safe_divide(sum(n_total_drugs), count(distinct primary_id)) as avg_drugs_per_case
+    safe_divide(sum(n_total_drugs), count(distinct primary_id)) as avg_drugs_per_case,
+    any_value(overall_median_age) as overall_median_age
 from case_level
+cross join overall
 group by quarter, reporter_type

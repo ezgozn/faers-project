@@ -19,6 +19,10 @@ models:
           - not_null
       - name: median_age
         description: "Yaklaşık medyan yaş (0-120); toplanamaz."
+      - name: overall_median_age
+        description: "Tüm vakalarda yaklaşık medyan yaş (0-120); her satırda aynı. Tableau'da SUM değil MIN veya AVG kullanın. Çeyrek ve bildirimci filtrelerinden etkilenmez."
+        data_tests:
+          - not_null
       - name: serious_case_count
         description: "Ölüm, hayati tehlike, yatış veya sakatlık içeren vaka sayısı."
         data_tests:
@@ -213,3 +217,9 @@ models:
         description: "Ciddiyeti artan vaka sayısı."
         data_tests:
           - not_null
+      - name: age_group_p25_onset_days
+        description: "Yalnızca age_group bazında P25 onset günü (geçerli onset'li vakalar); grubun tüm satırlarında aynı. Tableau'da SUM değil MIN veya AVG kullanın. Diğer boyut filtrelerinden etkilenmez."
+      - name: age_group_median_onset_days
+        description: "Yalnızca age_group bazında Medyan onset günü (geçerli onset'li vakalar); grubun tüm satırlarında aynı. Tableau'da SUM değil MIN veya AVG kullanın. Diğer boyut filtrelerinden etkilenmez."
+      - name: age_group_p75_onset_days
+        description: "Yalnızca age_group bazında P75 onset günü (geçerli onset'li vakalar); grubun tüm satırlarında aynı. Tableau'da SUM değil MIN veya AVG kullanın. Diğer boyut filtrelerinden etkilenmez."
