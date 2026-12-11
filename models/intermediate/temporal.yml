@@ -80,3 +80,189 @@ models:
           - accepted_values:
               arguments:
                 values: ['Pre-COVID', 'COVID', 'Transition', 'Post-COVID']          
+  
+  - name: int_temporal__covid_cases
+    description: >
+      Identifies potentially COVID-19-related FAERS cases
+      using reported drug names, active ingredients,
+      indications and adverse event terms.
+      The grain is one row per case.
+      A negative flag indicates that no COVID-19-related
+      marker was identified by the applied rules.
+
+    columns:
+      - name: case_id
+        description: Unique case identifier.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: primary_id
+        description: Identifier of the selected report version.
+        data_tests:
+          - not_null
+
+      - name: quarter
+        description: Source quarter of the selected report.
+        data_tests:
+          - not_null
+
+      - name: report_year
+        description: Year of initial FDA receipt.
+        data_tests:
+          - not_null
+
+      - name: report_quarter
+        description: Quarter of initial FDA receipt.
+
+      - name: report_month
+        description: Month of initial FDA receipt.
+
+      - name: covid_period
+        description: Analytical COVID-19 comparison period.
+        data_tests:
+          - not_null
+
+      - name: is_covid_indication
+        description: Indicates an identified COVID-19-related indication.
+        data_tests:
+          - not_null
+
+      - name: is_covid_reaction
+        description: Indicates an identified COVID-19-related adverse event.
+        data_tests:
+          - not_null
+
+      - name: is_covid_drug
+        description: Indicates an identified COVID-19-related drug.
+        data_tests:
+          - not_null
+
+      - name: is_covid_related
+        description: >
+          True when at least one COVID-19-related
+          indication, reaction or drug marker is identified.
+        data_tests:
+          - not_null
+
+  - name: int_temporal__indications
+    description: >
+      Categorizes reported drug indications using the
+      project-specific PT category mapping.
+      Includes cases without reported indications.
+      The grain is one row per case and indication category.
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - case_id
+              - indication_category
+
+    columns:
+      - name: case_id
+        description: FAERS case identifier.
+        data_tests:
+          - not_null
+
+      - name: primary_id
+        description: Identifier of the selected report version.
+        data_tests:
+          - not_null
+
+      - name: quarter
+        description: Source quarter of the selected report.
+        data_tests:
+          - not_null
+
+      - name: report_year
+        description: Year of initial FDA receipt.
+
+      - name: report_quarter
+        description: Quarter of initial FDA receipt.
+
+      - name: report_month
+        description: Month of initial FDA receipt.
+
+      - name: covid_period
+        description: Analytical COVID-19 comparison period.
+        data_tests:
+          - not_null
+
+      - name: indication_category
+        description: Category assigned to the reported drug indication.
+        data_tests:
+          - not_null
+
+      - name: indication_category_group
+        description: Higher-level indication category group.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - Medical event
+                  - Non-medical
+                  - Other
+
+  - name: int_temporal__reactions
+    description: >
+      Categorizes reported adverse events using the
+      project-specific PT category mapping.
+      Includes cases without reported adverse events.
+      The grain is one row per case and reaction category.
+      Reported adverse events do not establish drug causality.
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - case_id
+              - reaction_category
+
+    columns:
+      - name: case_id
+        description: FAERS case identifier.
+        data_tests:
+          - not_null
+
+      - name: primary_id
+        description: Identifier of the selected report version.
+        data_tests:
+          - not_null
+
+      - name: quarter
+        description: Source quarter of the selected report.
+        data_tests:
+          - not_null
+
+      - name: report_year
+        description: Year of initial FDA receipt.
+
+      - name: report_quarter
+        description: Quarter of initial FDA receipt.
+
+      - name: report_month
+        description: Month of initial FDA receipt.
+
+      - name: covid_period
+        description: Analytical COVID-19 comparison period.
+        data_tests:
+          - not_null
+
+      - name: reaction_category
+        description: Category assigned to the reported adverse event.
+        data_tests:
+          - not_null
+
+      - name: reaction_category_group
+        description: Higher-level adverse event category group.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - Medical event
+                  - Non-medical
+                  - Other
+              

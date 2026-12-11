@@ -1,0 +1,223 @@
+
+version: 2
+
+models:
+  - name: mart_temporal__reporting
+    description: >
+      Summarizes FAERS reporting volume and identified
+      COVID-19-related report shares across four analytical
+      periods between 2018 and 2025.
+      Includes deviations from the pre-COVID baseline.
+      The grain is one row per COVID-19 period.
+
+    columns:
+      - name: covid_period
+        description: Analytical COVID-19 comparison period.
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Pre-COVID', 'COVID', 'Transition', 'Post-COVID']
+
+      - name: period_years
+        description: Number of calendar years in the period.
+        data_tests:
+          - not_null
+
+      - name: total_cases
+        description: Total number of unique FAERS cases in the period.
+        data_tests:
+          - not_null
+
+      - name: avg_annual_cases
+        description: Average annual number of reported cases.
+        data_tests:
+          - not_null
+
+      - name: covid_related_cases
+        description: Number of cases with identified COVID-19-related markers.
+        data_tests:
+          - not_null
+
+      - name: covid_related_share
+        description: Percentage of cases with identified COVID-19-related markers.
+        data_tests:
+          - not_null
+
+      - name: baseline_annual_cases
+        description: Average annual case count during the pre-COVID period.
+        data_tests:
+          - not_null
+
+      - name: baseline_covid_share
+        description: Identified COVID-19-related report share during the pre-COVID period.
+        data_tests:
+          - not_null
+
+      - name: annual_cases_deviation_pct
+        description: Relative percentage change in annual case volume from baseline.
+        data_tests:
+          - not_null
+
+      - name: covid_share_deviation_pp
+        description: Percentage point difference from the baseline COVID-related share.
+        data_tests:
+          - not_null
+
+      - name: period_sort_order
+        description: Chronological ordering of the four analytical periods.
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+                quote: false
+
+  - name: mart_temporal__indications
+    description: >
+      Summarizes indication category report shares across
+      COVID-19 periods and compares them with the pre-COVID baseline.
+      The grain is one row per period and indication category.
+      Cases may belong to multiple indication categories,
+      so category shares are not mutually exclusive.
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - covid_period
+              - indication_category
+
+    columns:
+      - name: covid_period
+        description: Analytical COVID-19 comparison period.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Pre-COVID', 'COVID', 'Transition', 'Post-COVID']
+
+      - name: indication_category
+        description: Category assigned to the reported drug indication.
+        data_tests:
+          - not_null
+
+      - name: indication_category_group
+        description: Higher-level indication category group.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Medical event', 'Non-medical', 'Other']
+
+      - name: indication_cases
+        description: Number of unique cases in the indication category.
+        data_tests:
+          - not_null
+
+      - name: total_cases
+        description: Total unique cases in the period across all categories.
+        data_tests:
+          - not_null
+
+      - name: indication_share
+        description: Percentage of period cases belonging to the indication category.
+        data_tests:
+          - not_null
+
+      - name: baseline_indication_share
+        description: Indication category report share during the pre-COVID period.
+        data_tests:
+          - not_null
+
+      - name: indication_deviation_pp
+        description: Percentage point difference from the baseline indication share.
+        data_tests:
+          - not_null
+
+      - name: period_sort_order
+        description: Chronological ordering of the four analytical periods.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+                quote: false
+
+  - name: mart_temporal__event_profile
+    description: >
+      Summarizes adverse event category report shares within
+      indication categories across COVID-19 periods.
+      Includes only categories classified as Medical event
+      in the project-specific PT category mapping.
+      The grain is one row per period, indication category
+      and reaction category.
+      Co-reported indications and adverse events do not
+      establish drug causality or clinical incidence.
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - covid_period
+              - indication_category
+              - reaction_category
+
+    columns:
+      - name: covid_period
+        description: Analytical COVID-19 comparison period.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Pre-COVID', 'COVID', 'Transition', 'Post-COVID']
+
+      - name: indication_category
+        description: Medical event category of the reported drug indication.
+        data_tests:
+          - not_null
+
+      - name: reaction_category
+        description: Medical event category of the reported adverse event.
+        data_tests:
+          - not_null
+
+      - name: indication_cases
+        description: Total unique cases in the period and indication category.
+        data_tests:
+          - not_null
+
+      - name: reaction_cases
+        description: >
+          Number of unique cases containing both the
+          indication and reaction categories.
+        data_tests:
+          - not_null
+
+      - name: reaction_share
+        description: >
+          Percentage of cases within the indication category
+          containing the specified reaction category.
+        data_tests:
+          - not_null
+
+      - name: baseline_reaction_share
+        description: Reaction category report share within the pre-COVID indication group.
+        data_tests:
+          - not_null
+
+      - name: reaction_deviation_pp
+        description: Percentage point difference from the baseline reaction share.
+        data_tests:
+          - not_null
+
+      - name: period_sort_order
+        description: Chronological ordering of the four analytical periods.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+                quote: false
