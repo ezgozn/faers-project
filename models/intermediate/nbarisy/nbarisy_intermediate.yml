@@ -4,44 +4,94 @@ models:
   - name: int_fetus_neonate
     description: >
       Q01 satır bazlı view. Son versiyon (case_id başına) vaka başına yaş grubu, age=0 alt grubu
-      (Fetüs / Gebelik Maruziyeti, Yenidoğan / İnfant, Diğer) ve DE/LT/HO/CA sonuç bayrakları.
+      (Fetüs / Gebelik Maruziyeti, Yenidoğan / İnfant, Diğer) ve konjenital anomali (CA) bayrağı.
       Grain: 1 satır / tekilleştirilmiş vaka (primary_id, quarter).
 
   - name: int_age_sex
     description: >
-      Q02 satır bazlı view. Son versiyon vaka başına yaş grubu, cinsiyet grubu (F, M, OTHER_UNKNOWN)
-      ve primary_id bazlı DE/LT/HO bayrakları. Grain: 1 satır / tekilleştirilmiş vaka (primary_id).
+      Q02 satır bazlı view. Son versiyon vaka başına yaş grubu, cinsiyet grubu (F, M, OTHER_UNKNOWN).
+      Grain: 1 satır / tekilleştirilmiş vaka (primary_id).
 
   - name: int_elderly_cases
     description: >
-      Q03 satır bazlı view. 65-120 yaş vaka başına kilo bandı, tekil ilaç sayısı (n_drugs), polifarmasi bandı
-      ve HO/DE bayrakları. Grain: 1 satır / tekilleştirilmiş geriatrik vaka (primary_id).
+      Q03 satır bazlı view. 65-120 yaş vaka başına kilo bandı, tekil ilaç sayısı (n_drugs), polifarmasi bandı.
+      Grain: 1 satır / tekilleştirilmiş geriatrik vaka (primary_id).
 
   - name: int_reporter_quality
     description: >
       Q04 satır bazlı view. Son versiyon vaka başına yaş grubu, bildirimci tipi (MD/PH/OT/LW/CN/NULL/Unknown),
-      demografik doluluk segmenti (yaş/cinsiyet/kilo) ve DE/LT/HO bayrakları.
+      demografik doluluk segmenti (yaş/cinsiyet/kilo).
       Grain: 1 satır / tekilleştirilmiş vaka (primary_id).
 
   - name: int_case_reactions
     description: >
-      Q05 satır bazlı view. Tekilleştirilmiş (primary_id, pt) reaksiyonları; yaş grubu, cinsiyet grubu ve
-      DE/LT/HO/ciddi bayrakları ile. Segment toplamı ve ilk 10 sıralaması tüketici sorguda yapılır.
+      Q05 satır bazlı view. Tekilleştirilmiş (primary_id, pt) reaksiyonları; yaş grubu ve cinsiyet grubu ile.
+      Segment toplamı ve ilk 10 sıralaması tüketici sorguda yapılır.
       Grain: 1 satır / (primary_id, pt).
 
   - name: int_drug_routes
     description: >
       Q06 satır bazlı view. Şüpheli (PS/SS) ilaçlar için vaka × uygulama yolu grubu; yaş grubu, kilo bandı,
-      karmaşık doz durumu ve DE/LT/HO bayrakları. Grain: 1 satır / (primary_id, route_group).
+      karmaşık doz durumu. Grain: 1 satır / (primary_id, route_group).
 
   - name: int_onset_days
     description: >
       Q07 satır bazlı view. Geçerli tarihli vaka başına time_to_onset_days (olay tarihi - en erken PS/SS
-      tedavi başlangıcı, 0-3650 gün), yaş grubu, geriatrik bayrağı, kilo bandı ve DE/HO bayrakları.
+      tedavi başlangıcı, 0-3650 gün), yaş grubu, geriatrik bayrağı ve kilo bandı.
       Grain: 1 satır / tekilleştirilmiş vaka (primary_id).
 
   - name: int_case_versions
     description: >
       Q08 satır bazlı view. Son versiyon vaka başına versiyon bandı, takip süresi (gün), son versiyon
       DE/LT/HO/DS bayrakları ve çok versiyonlu vakalarda ilk versiyon (v1_*) bayrakları.
+      Sonuç bayraklarının (is_death, is_life_threatening, is_hospitalization, is_disability, v1_*) ana referans
+      görünümüdür; diğer view'lar primary_id ile buna join edilir.
       Grain: 1 satır / tekilleştirilmiş son versiyon vaka (primary_id).
+
+
+  - name: int_drug_signals
+    description: >
+      Son versiyon vaka başına ilaç sayıları, polifarmasi bandı, etkileşim ve dechallenge / rechallenge bayrakları.
+      Sonuç bayrakları int_case_versions'tadır (primary_id ile join edilir).
+      Grain: 1 satır / tekilleştirilmiş son versiyon vaka (primary_id).
+    columns:
+      - name: primary_id
+        description: Son versiyon vaka kimliği (STRING).
+      - name: n_total_drugs
+        description: Vakadaki tekil ilaç sayısı, COALESCE(active_ingredient, drug_name) bazında (INT64).
+      - name: n_suspect_drugs
+        description: Tekil şüpheli (PS/SS) ilaç sayısı (INT64).
+      - name: n_concomitant_drugs
+        description: Tekil eşzamanlı (C) ilaç sayısı (INT64).
+      - name: polypharmacy_band
+        description: n_total_drugs değerine göre No drug record / 1 / 2-4 / 5-9 / 10+ (int_elderly_cases ile aynı).
+      - name: has_drug_interaction
+        description: BOOL (TRUE/FALSE). Etkileşim (I) rolünde ilaç var mı.
+      - name: has_valid_dechal
+        description: BOOL (TRUE/FALSE). Şüpheli ilaçlarda dechal Y veya N var mı.
+      - name: has_positive_dechal
+        description: BOOL (TRUE/FALSE). Şüpheli ilaç kesilince yan etki durdu mu (dechal = Y).
+      - name: has_valid_rechal
+        description: BOOL (TRUE/FALSE). Şüpheli ilaçlarda rechal Y veya N var mı.
+      - name: has_positive_rechal
+        description: BOOL (TRUE/FALSE). Şüpheli ilaca tekrar başlanınca yan etki nüksetti mi (rechal = Y).
+
+  - name: int_case_geography
+    description: >
+      Son versiyon vaka başına olay ve bildirimci ülkesi, bölge grubu, US ve sınır ötesi bayrakları.
+      Grain: 1 satır / tekilleştirilmiş son versiyon vaka (primary_id).
+    columns:
+      - name: primary_id
+        description: Son versiyon vaka kimliği (STRING).
+      - name: event_country
+        description: Olay ülkesi kodu; boş veya geçersizse Unknown.
+      - name: reporter_country
+        description: Bildirimci ülkesi kodu; boş veya geçersizse Unknown.
+      - name: region_group
+        description: >
+          event_country (Unknown ise reporter_country) bazlı bölge: North America, Europe, Asia, South America,
+          Oceania, Middle East & Africa, Other (AQ), Unknown.
+      - name: is_us_report
+        description: BOOL (TRUE/FALSE). Olay veya bildirimci ülkesi US mi.
+      - name: is_cross_border
+        description: BOOL (TRUE/FALSE). İki ülke de biliniyor ve birbirinden farklı mı.

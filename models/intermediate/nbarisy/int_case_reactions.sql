@@ -1,4 +1,4 @@
--- Q05 satır bazlı hali: tekilleştirilmiş (primary_id, pt) reaksiyon satırları + yaş grubu, cinsiyet grubu ve sonuç bayrakları.
+-- Q05 satır bazlı hali: tekilleştirilmiş (primary_id, pt) reaksiyon satırları + yaş grubu ve cinsiyet grubu.
 -- Grain: 1 satır / (primary_id, pt); primary_id tekilleştirilmiş son versiyon vaka.
 -- Segment toplamı ve ilk 10 sıralaması tüketici sorguda yapılır.
 
@@ -65,18 +65,6 @@ age_seg as (
 
 ),
 
-outc_case as (
-
-    select
-        primary_id,
-        logical_or(outcome_code = 'DE') as is_death,
-        logical_or(outcome_code = 'LT') as is_life_threatening,
-        logical_or(outcome_code = 'HO') as is_hospitalization
-    from {{ ref('stg_FAERS__outc') }}
-    group by primary_id
-
-),
-
 reac_case as (
 
     select distinct
@@ -93,15 +81,7 @@ select
     a.case_id,
     a.age_group,
     a.sex_group,
-    r.pt,
-    coalesce(o.is_death, false) as is_death,
-    coalesce(o.is_life_threatening, false) as is_life_threatening,
-    coalesce(o.is_hospitalization, false) as is_hospitalization,
-    coalesce(o.is_death, false)
-        or coalesce(o.is_life_threatening, false)
-        or coalesce(o.is_hospitalization, false) as is_serious
+    r.pt
 from age_seg as a
 inner join reac_case as r
     on a.primary_id = r.primary_id
-left join outc_case as o
-    on a.primary_id = o.primary_id

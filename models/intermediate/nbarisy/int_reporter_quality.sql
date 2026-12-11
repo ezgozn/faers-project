@@ -1,4 +1,4 @@
--- Q04 satır bazlı hali: son versiyon vaka başına yaş grubu, bildirimci tipi, demografik doluluk segmenti ve sonuç bayrakları (DE / LT / HO).
+-- Q04 satır bazlı hali: son versiyon vaka başına yaş grubu, bildirimci tipi ve demografik doluluk segmenti.
 -- Grain: 1 satır / tekilleştirilmiş vaka (case_id) -> primary_id
 
 with demo_case as (
@@ -75,18 +75,6 @@ demo_seg as (
         coalesce(weight_kg between 20 and 300, false)  as has_weight
     from age_std
 
-),
-
-outc_case as (
-
-    select
-        primary_id,
-        logical_or(outcome_code = 'DE') as is_death,
-        logical_or(outcome_code = 'LT') as is_life_threatening,
-        logical_or(outcome_code = 'HO') as is_hospitalization
-    from {{ ref('stg_FAERS__outc') }}
-    group by primary_id
-
 )
 
 select
@@ -102,10 +90,5 @@ select
            + cast(d.has_sex as int64)
            + cast(d.has_weight as int64) = 0 then 'Tamamen Eksik (0/3)'
         else 'Kısmi Eksik (1-2/3)'
-    end as completeness,
-    coalesce(o.is_death, false) as is_death,
-    coalesce(o.is_life_threatening, false) as is_life_threatening,
-    coalesce(o.is_hospitalization, false) as is_hospitalization
+    end as completeness
 from demo_seg as d
-left join outc_case as o
-    on d.primary_id = o.primary_id

@@ -1,4 +1,4 @@
--- Q03 satır bazlı hali: 65-120 yaş vaka başına kilo bandı, tekil ilaç sayısı / polifarmasi bandı ve sonuç bayrakları (HO / DE).
+-- Q03 satır bazlı hali: 65-120 yaş vaka başına kilo bandı, tekil ilaç sayısı / polifarmasi bandı.
 -- Grain: 1 satır / tekilleştirilmiş geriatrik vaka (case_id) -> primary_id
 
 with demo_case as (
@@ -84,17 +84,6 @@ drug_cnt as (
         on d.primary_id = g.primary_id
     group by d.primary_id
 
-),
-
-outc_case as (
-
-    select
-        primary_id,
-        logical_or(outcome_code = 'HO') as is_hospitalization,
-        logical_or(outcome_code = 'DE') as is_death
-    from {{ ref('stg_FAERS__outc') }}
-    group by primary_id
-
 )
 
 select
@@ -108,11 +97,7 @@ select
         when c.n_drugs <= 4             then '2-4'
         when c.n_drugs <= 9             then '5-9'
         else                                 '10+'
-    end as polypharmacy_band,
-    coalesce(o.is_hospitalization, false) as is_hospitalization,
-    coalesce(o.is_death, false) as is_death
+    end as polypharmacy_band
 from weight_seg as w
 left join drug_cnt as c
     on w.primary_id = c.primary_id
-left join outc_case as o
-    on w.primary_id = o.primary_id
