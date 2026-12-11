@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: mart_FAERS__category_reports
+    description: "Semptom kategorisi başına rapor sayısı ve birlikte ilaç kullanımı (C/I) olan rapor sayısı."
+    columns:
+      - name: pt_category
+        tests: [unique, not_null]
+      - name: report_count
+        description: "Kategoride en az bir semptomu olan tekil rapor sayısı."
+      - name: co_used_report_count
+        description: "Raporda PS dışında eş zamanlı (C) ya da etkileşimli (I) ilaç olan rapor sayısı."
+      - name: co_used_share
+        description: "co_used_report_count / report_count"
+
+  - name: mart_FAERS__drug_category
+    description: "PS (primary suspect) etken madde × semptom kategorisi başına tekil rapor sayısı."
+    columns:
+      - name: active_ingredient
+        tests: [not_null]
+      - name: report_count
+        description: "İlacın PS olduğu ve kategoride semptom geçen tekil rapor sayısı."
+      - name: share_of_drug_reports
+        description: "report_count / ilacın toplam PS rapor sayısı."
