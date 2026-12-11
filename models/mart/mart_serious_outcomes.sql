@@ -62,14 +62,46 @@ select
     -- 1. CASE & PATIENT FEATURES
     -- =====================================
 
-    c.*,
+    c.* except (
+        age_years,
+        age_group,
+        age_group_order,
+        age_65_plus
+    ),
 
     case
-        when c.age_years >= 65 then '65+'
+        when c.age_years between 0 and 120
+        then c.age_years
+        else null
+    end as age_years,
+
+    case
+        when c.age_years between 0 and 120
+        then c.age_group
+        else 'Unknown'
+    end as age_group,
+
+    case
+        when c.age_years between 0 and 120
+        then c.age_group_order
+        else 7
+    end as age_group_order,
+
+    case
+        when c.age_years between 0 and 120
+        then c.age_years >= 65
+        else null
+    end as age_65_plus,
+
+    case
+        when c.age_years between 65 and 120
+            then '65+'
         when c.age_years >= 18
-            and c.age_years < 65 then '18-64'
+            and c.age_years < 65
+            then '18-64'
         when c.age_years >= 0
-            and c.age_years < 18 then '0-17'
+            and c.age_years < 18
+            then '0-17'
         else 'Unknown'
     end as adult_age_group,
 
@@ -80,16 +112,6 @@ select
 
     coalesce(o.outcome_count, 0)
         as outcome_count,
-
-    coalesce(
-        o.outcome_combination,
-        'NO SERIOUS OUTCOME CODE'
-    ) as outcome_combination,
-
-    coalesce(
-        o.outcome_count_group,
-        'No Serious Outcome Code'
-    ) as outcome_count_group,
 
     coalesce(o.has_documented_serious_outcome, false)
         as has_serious_outcome_code,
@@ -142,14 +164,6 @@ select
     coalesce(o.has_lt_without_de, false)
         as has_lt_without_de,
 
-    case
-        when o.primary_id is null
-            then 'Cases without Serious Outcome Codes'
-
-        else 'Cases with Serious Outcome Codes'
-
-    end as serious_outcome_status,
-
 
     -- =====================================
     -- 3. MEDICATION FEATURES
@@ -188,52 +202,20 @@ select
     coalesce(d.has_known_route, false)
         as has_known_route,
 
-    case
-        when d.primary_id is null then 'Unknown'
-        when d.distinct_route_count = 0 then 'Unknown'
-        when d.distinct_route_count = 1 then 'Single Route'
-        else 'Multiple Routes'
-    end as route_count_group,
-
 
     -- =====================================
     -- 5. THERAPY FEATURES
     -- =====================================
 
-    t.primary_id is not null
-        as has_therapy_features,
-
-    coalesce(t.therapy_record_count, 0)
-        as therapy_record_count,
-
-    t.total_drug_sequences,
-
     t.distinct_ingredient_count,
-
-    t.unknown_ingredient_count,
-
-    t.drugs_with_therapy_count,
-
-    t.drugs_with_valid_period_count,
-
-    t.ingredients_with_valid_periods,
 
     t.valid_therapy_period_count,
 
     t.repeated_ingredient_count,
 
-    t.max_periods_per_ingredient,
-
     t.avg_therapy_duration_days,
 
-    t.max_therapy_duration_days,
-
     t.therapy_data_coverage,
-
-    coalesce(
-        t.therapy_coverage_status,
-        'Unknown'
-    ) as therapy_coverage_status,
 
     coalesce(
         t.therapy_coverage_status = 'Complete',
@@ -279,15 +261,9 @@ select
     dh.report_count > 1
         as has_followup,
 
-    dh.first_primary_id,
-
-    dh.latest_primary_id,
-
     dh.first_drug_count,
 
     dh.latest_drug_count,
-
-    dh.historical_distinct_drug_count,
 
     dh.added_drug_count,
 
@@ -297,9 +273,6 @@ select
 
     dh.drug_profile_change_type,
 
-    dh.latest_drug_count - dh.first_drug_count
-        as net_drug_count_change,
-
 
     -- =====================================
     -- 7. OUTCOME HISTORY
@@ -308,20 +281,6 @@ select
     oh.first_outcome_count,
 
     oh.latest_outcome_count,
-
-    oh.historical_outcome_count,
-
-    replace(
-        oh.first_outcome_combination,
-        'NO DOCUMENTED OUTCOME',
-        'NO SERIOUS OUTCOME CODE'
-    ) as first_outcome_combination,
-
-    replace(
-        oh.latest_outcome_combination,
-        'NO DOCUMENTED OUTCOME',
-        'NO SERIOUS OUTCOME CODE'
-    ) as latest_outcome_combination,
 
     oh.added_outcome_count,
 
@@ -341,9 +300,6 @@ select
 
     end as outcome_change_type,
 
-    oh.latest_outcome_count - oh.first_outcome_count
-        as net_outcome_count_change,
-
     oh.first_has_lt,
 
     oh.first_has_death,
@@ -351,8 +307,6 @@ select
     oh.latest_has_lt,
 
     oh.latest_has_death,
-
-    oh.lt_to_de_transition,
 
 
     -- =====================================
@@ -373,18 +327,7 @@ select
     -- 9. COVID-19 MENTION
     -- =====================================
 
-    cf.has_covid_mention,
-
-    case
-        when cf.primary_id is null
-            then 'Unknown'
-
-        when cf.has_covid_mention
-            then 'COVID-19 Mentioned'
-
-        else 'No COVID-19 Mention'
-
-    end as covid_mention_status
+    cf.has_covid_mention
 
 
 from latest_cases c
