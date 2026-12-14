@@ -30,15 +30,13 @@ dyspepsia_drugs as (
 
 ),
 
-drug_counts as (
+dyspepsia_cases as (
 
-    select
-        coalesce(
-            nullif(upper(trim(d.active_ingredient)), ''),
-            'UNKNOWN'
-        ) as active_ingredient,
-
-        count(distinct t.case_id) as case_count
+    select distinct
+        t.case_id,
+        t.primary_id,
+        t.quarter,
+        i.drug_seq
 
     from target_cases t
 
@@ -46,26 +44,72 @@ drug_counts as (
         on t.primary_id = i.primary_id
         and t.quarter = i.quarter
 
+),
+
+total_cases as (
+
+    select
+        count(distinct case_id) as total_case_count
+
+    from dyspepsia_cases
+
+),
+
+normalized_drugs as (
+
+    select distinct
+        t.case_id,
+
+        case
+            when upper(trim(d.active_ingredient)) in (
+                'RANITIDINE',
+                'RANITIDINE HYDROCHLORIDE'
+            ) then 'RANITIDINE'
+
+            else coalesce(
+                nullif(upper(trim(d.active_ingredient)), ''),
+                'UNKNOWN'
+            )
+        end as active_ingredient
+
+    from dyspepsia_cases t
+
     inner join {{ ref('int_FAERS__drug') }} d
-        on i.primary_id = d.primary_id
-        and i.quarter = d.quarter
-        and i.drug_seq = d.drug_sequence_number
+        on t.primary_id = d.primary_id
+        and t.quarter = d.quarter
+        and t.drug_seq = d.drug_sequence_number
 
     where d.drug_role_code in ('PS', 'SS')
+
+),
+
+drug_counts as (
+
+    select
+        active_ingredient,
+        count(distinct case_id) as case_count
+
+    from normalized_drugs
 
     group by active_ingredient
 
 )
 
 select
-    active_ingredient,
-    case_count,
+    d.active_ingredient,
+    d.case_count,
+    t.total_case_count,
 
-    safe_divide(
-        case_count,
-        261932
-    ) * 100 as case_share
+    round(
+        safe_divide(
+            d.case_count,
+            t.total_case_count
+        ) * 100,
+        2
+    ) as case_share
 
-from drug_counts
+from drug_counts d
 
-order by case_count desc
+cross join total_cases t
+
+order by d.case_count desc
