@@ -36,47 +36,62 @@ dyspepsia_cases as (
 
     where upper(trim(indi_pt)) = 'DYSPEPSIA'
 
-)
+),
 
-select
-    g.report_year,
-    g.report_quarter,
+quarterly_counts as (
 
-    count(distinct g.case_id) as gastro_cases,
+    select
+        g.report_year,
+        g.report_quarter,
 
-    count(distinct case
-        when c.primary_id is not null
-        then g.case_id
-    end) as gastro_cancer_cases,
+        count(distinct g.case_id) as gastro_cases,
 
-    count(distinct case
-        when c.primary_id is not null
-            and d.primary_id is not null
-        then g.case_id
-    end) as gastro_cancer_dyspepsia_cases,
-
-    safe_divide(
         count(distinct case
             when c.primary_id is not null
             then g.case_id
-        end),
-        count(distinct g.case_id)
-    ) * 100 as cancer_share
+        end) as gastro_cancer_cases,
 
-from gastro_cases g
+        count(distinct case
+            when c.primary_id is not null
+                and d.primary_id is not null
+            then g.case_id
+        end) as gastro_cancer_dyspepsia_cases
 
-left join cancer_cases c
-    on g.primary_id = c.primary_id
-    and g.quarter = c.quarter
+    from gastro_cases g
 
-left join dyspepsia_cases d
-    on g.primary_id = d.primary_id
-    and g.quarter = d.quarter
+    left join cancer_cases c
+        on g.primary_id = c.primary_id
+        and g.quarter = c.quarter
 
-group by
-    g.report_year,
-    g.report_quarter
+    left join dyspepsia_cases d
+        on g.primary_id = d.primary_id
+        and g.quarter = d.quarter
+
+    group by
+        g.report_year,
+        g.report_quarter
+
+)
+
+select
+    report_year,
+    report_quarter,
+    gastro_cases,
+    gastro_cancer_cases,
+    gastro_cancer_dyspepsia_cases,
+
+    safe_divide(
+        gastro_cancer_cases,
+        gastro_cases
+    ) * 100 as cancer_share,
+
+    safe_divide(
+        gastro_cancer_dyspepsia_cases,
+        gastro_cancer_cases
+    ) * 100 as dyspepsia_share
+
+from quarterly_counts
 
 order by
-    g.report_year,
-    g.report_quarter
+    report_year,
+    report_quarter
