@@ -221,3 +221,138 @@ models:
               arguments:
                 values: [1, 2, 3, 4]
                 quote: false
+  - name: mart_temporal__anomaly_investigation
+    description: >
+      Quarterly investigation of gastrointestinal indication
+      cases with co-reported cancer adverse events during
+      the COVID period (2020-2022), including dyspepsia
+      and normalized ranitidine concentration.
+      Each row represents one initial FDA receipt quarter.
+      Period-level metrics are repeated across quarters.
+
+    columns:
+      - name: report_year
+        description: Initial FDA receipt year.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [2020, 2021, 2022]
+                quote: false
+
+      - name: report_quarter
+        description: Initial FDA receipt quarter.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+                quote: false
+
+      - name: quarter_label
+        description: Formatted year-quarter label.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: quarter_sort_order
+        description: Numeric chronological sort key.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: gastro_cases
+        description: >
+          Distinct cases with gastrointestinal indications.
+        data_tests:
+          - not_null
+
+      - name: gastro_cancer_cases
+        description: >
+          Gastrointestinal indication cases with
+          co-reported cancer adverse events.
+        data_tests:
+          - not_null
+
+      - name: gastro_cancer_dyspepsia_cases
+        description: >
+          Gastrointestinal and cancer cases also
+          containing a dyspepsia indication.
+        data_tests:
+          - not_null
+
+      - name: ranitidine_cases
+        description: >
+          Cases with dyspepsia linked to ranitidine
+          or ranitidine hydrochloride through drug
+          sequence, restricted to PS and SS roles.
+        data_tests:
+          - not_null
+
+      - name: cancer_share
+        description: >
+          Percentage of gastrointestinal indication
+          cases with co-reported cancer events.
+        data_tests:
+          - not_null
+
+      - name: dyspepsia_share
+        description: >
+          Percentage of gastrointestinal and cancer
+          cases containing a dyspepsia indication.
+        data_tests:
+          - not_null
+
+      - name: ranitidine_share
+        description: >
+          Percentage of target dyspepsia cases
+          linked to normalized ranitidine.
+        data_tests:
+          - not_null
+
+      - name: period_gastro_cancer_cases
+        description: >
+          Total gastrointestinal and cancer cases
+          across the COVID period.
+          Repeated across quarterly rows.
+        data_tests:
+          - not_null
+
+      - name: period_dyspepsia_cases
+        description: >
+          Total target dyspepsia cases across
+          the COVID period.
+          Repeated across quarterly rows.
+        data_tests:
+          - not_null
+
+      - name: period_ranitidine_cases
+        description: >
+          Total normalized ranitidine cases across
+          the COVID period.
+          Repeated across quarterly rows.
+        data_tests:
+          - not_null
+
+      - name: period_dyspepsia_share
+        description: >
+          COVID-period dyspepsia concentration
+          on a 0-100 scale.
+          Repeated across quarterly rows.
+        data_tests:
+          - not_null
+
+      - name: period_ranitidine_share
+        description: >
+          COVID-period normalized ranitidine
+          concentration on a 0-100 scale.
+          Repeated across quarterly rows.
+        data_tests:
+          - not_null
+
+      - name: is_peak_quarter
+        description: >
+          Indicates a quarter with the highest
+          cancer reporting share.
+        data_tests:
+          - not_null
