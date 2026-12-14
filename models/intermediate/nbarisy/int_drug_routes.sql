@@ -96,8 +96,7 @@ suspect_drug as (
              and verbatim_dose_text is not null                         then true
             when regexp_contains(
                      lower(concat(coalesce(verbatim_dose_text, ''), ' ', coalesce(dose_frequency, ''))),
-                     r'titrat|taper|\bprn\b|as needed|as required|variable|varied|varies|adjust|increas|decreas|escalat'
-                     r'|weekly|monthly|per week|per month|/week|/month|\bq\s?\d*\s?w(k)?\b|\bqw\b|\bqm\b|every\s+\d*\s*(week|month)'
+                     r'titrat|taper|\bprn\b|as needed|as required|variable|varied|varies|adjust|increas|decreas|escalat|weekly|monthly|per week|per month|/week|/month|\bq\s?\d*\s?w(k)?\b|\bqw\b|\bqm\b|every\s+\d*\s*(week|month)'
                  )                                                      then true
             else false
         end as is_complex_dose
