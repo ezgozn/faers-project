@@ -356,3 +356,104 @@ models:
           cancer reporting share.
         data_tests:
           - not_null
+  - name: mart_temporal__anomaly_evidence
+    description: >
+      Summarizes reporting characteristics of the
+      ranitidine anomaly group and other FAERS cases
+      initially received during 2020-2022.
+      Includes reporter occupation, event date validity,
+      reporting delay and geographical concentration.
+      The grain is one row per report group.
+
+    columns:
+      - name: report_group
+        description: Analytical report group.
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - Ranitidine Anomaly Group
+                  - Other COVID Reports
+
+      - name: total_cases
+        data_tests:
+          - not_null
+
+      - name: lawyer_cases
+        data_tests:
+          - not_null
+
+      - name: valid_event_date_cases
+        data_tests:
+          - not_null
+
+      - name: missing_event_date_cases
+        data_tests:
+          - not_null
+
+      - name: invalid_event_date_cases
+        data_tests:
+          - not_null
+
+      - name: pre_covid_event_cases
+        data_tests:
+          - not_null
+
+      - name: us_event_cases
+        data_tests:
+          - not_null
+
+      - name: avg_reporting_delay_years
+        data_tests:
+          - not_null
+
+      - name: median_reporting_delay_years
+        data_tests:
+          - not_null
+
+      - name: lawyer_share
+        description: Percentage of lawyer-coded cases.
+        data_tests:
+          - not_null
+
+      - name: valid_event_date_share
+        data_tests:
+          - not_null
+
+      - name: pre_covid_event_share
+        description: >
+          Percentage of cases with event dates before 2020,
+          among cases with valid event dates.
+        data_tests:
+          - not_null
+
+      - name: us_event_share
+        description: >
+          Percentage of cases with the United States
+          as the reported event occurrence country.
+        data_tests:
+          - not_null
+
+      - name: baseline_lawyer_share
+        description: Lawyer share among other 2020-2022 cases.
+        data_tests:
+          - not_null
+
+      - name: lawyer_share_ratio
+        data_tests:
+          - not_null
+
+      - name: lawyer_share_deviation_pp
+        data_tests:
+          - not_null
+
+      - name: report_group_sort_order
+        data_tests:
+          - not_null
+          - unique
+          - accepted_values:
+              arguments:
+                values: [1, 2]
+                quote: false
