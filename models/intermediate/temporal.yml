@@ -265,4 +265,91 @@ models:
                   - Medical event
                   - Non-medical
                   - Other
-              
+  - name: int_temporal__anomaly_cases
+    description: >
+      Case-level dataset for the investigation of the
+      ranitidine reporting anomaly during 2020-2022.
+      Includes reporter occupation, geographical information,
+      event date validity and reporting delay.
+      The grain is one row per case.
+
+    columns:
+      - name: case_id
+        description: Unique case identifier.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: primary_id
+        data_tests:
+          - not_null
+
+      - name: quarter
+        data_tests:
+          - not_null
+
+      - name: report_year
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [2020, 2021, 2022]
+                quote: false
+
+      - name: report_quarter
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+                quote: false
+
+      - name: covid_period
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['COVID']
+
+      - name: is_ranitidine_anomaly
+        data_tests:
+          - not_null
+
+      - name: report_group
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - Ranitidine Anomaly Group
+                  - Other COVID Reports
+
+      - name: reporter_code
+        data_tests:
+          - not_null
+
+      - name: adverse_event_date
+        description: Reported case-level adverse event date.
+
+      - name: initial_fda_receipt_date
+        data_tests:
+          - not_null
+
+      - name: event_country
+        description: Country of adverse event occurrence.
+
+      - name: reporter_country
+        description: Country of the reporter.
+
+      - name: event_date_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Missing', 'Invalid', 'Valid']
+
+      - name: reporting_delay_days
+        description: >
+          Days between the reported adverse event date
+          and initial FDA receipt date.
+          Calculated only for valid event dates.  
